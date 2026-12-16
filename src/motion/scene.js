@@ -41,15 +41,15 @@ export function mountStory(root) {
     });
   }
   reveal(".intro", -1, .015);
-  reveal("#research small, #research h2", cue.channels - .14, cue.split - .17);
+  reveal("#research small, #research h2", cue.channels - .14, cue.split - .1);
   reveal(".question", cue.channels - .04, cue.lock - .29);
-  reveal("#research .answer > *", cue.lock - .03, cue.split - .18);
+  reveal("#research .answer > *", cue.lock - .03, cue.split - .11);
   reveal(".token", cue.channels - .03, cue.lock - .07);
-  reveal("#systems .chapter > *", cue.prefill - .13, cue.hinge - .18);
+  reveal("#systems .chapter > *", cue.prefill - .13, cue.hinge - .11);
   reveal(".machines span", cue.prefill - .06, cue.hinge - .16);
-  reveal("#pathtent .chapter > *", cue.pages - .14, cue.fan - .18);
+  reveal("#pathtent .chapter > *", cue.pages - .14, cue.fan - .105);
   reveal(".documents span", cue.pages - .04, cue.fan - .16);
-  reveal(".awards h2, .awards p, .awards li", cue.awards - .08, cue.sweep - .2);
+  reveal(".awards h2, .awards p, .awards li", cue.awards - .12, cue.sweep - .095);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
@@ -66,14 +66,14 @@ export function mountStory(root) {
   function render(now) {
     frame = requestAnimationFrame(render);
     const p = cue.end * window.scrollY / range;
-    if (p === lastProgress && p >= cue.prefill && p <= cue.sweep) return;
+    if (p === lastProgress && p >= cue.lock && p <= cue.sweep) return;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const cursor = draw(p, now * .00085, stamp);
     if (p === lastProgress) return;
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
-    token.style.top = `calc(${cursor.y * 100}% - 12px)`;
+    token.style.top = `calc(${cursor.y * 100}% - 4px)`;
     for (const { node, enter, exit } of layers) {
       const incoming = ease(enter, enter + .2, p);
       const outgoing = ease(exit, exit + .16, p);

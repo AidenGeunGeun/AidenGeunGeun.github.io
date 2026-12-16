@@ -17,7 +17,7 @@ export const story = {
     label: "01   Research",
     title: "Activation sparsity",
     question: "Which channels does this token need?",
-    text: "We pick each token’s top channels without calibration data and compute only those in full.",
+    text: "We fully compute only the top channels per token, without calibration data.",
   },
   systems: {
     label: "02   Systems",
