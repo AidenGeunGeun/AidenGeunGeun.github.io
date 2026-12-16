@@ -183,12 +183,12 @@ export function field(name, width, height, art, awards) {
         const source = packet ? mix(plane, (line - 19) / 28, land) : plane;
         const narrow = packet ? gather - land : 0;
         const sx = (.74 * d + .19 * (.5 - source)) * (1 - .8 * narrow);
-        const sy = .145 + .24 * source + .103 * d + .465 * (packet ? land : page);
+        const sy = .175 + .24 * source + .103 * d + .435 * (packet ? land : page);
         const travel = mix(sy, .405 + .145 * fly + .045 * (line - 21) / 4, narrow);
         const intensity = page
           ? .21 + unpack * (.56 + .18 * cos(43 * u))
           : .27 + fill * (.51 - .51 * gather + (packet ? .73 * gather : 0));
-        move(split, left + w * (.5 + sx), top + h * (travel - .05 * pulse),
+        move(split, left + w * (.5 + sx), top + h * (travel - (page ? .05 : .018) * pulse),
           .87, size * (.91 + .29 * pulse), intensity + .06 * phase + .3 * pulse);
         const px = width * .5 + span * (.76 * d - .23 * (r - .5) * sign);
         const py = height * (.54 + .21 * sign + .2 * (r - .5) - .155 * d);
