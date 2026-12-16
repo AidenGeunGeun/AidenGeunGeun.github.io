@@ -43,7 +43,7 @@ export function sampleName(inside) {
 export function field(name, width, height, art) {
   const portrait = art.left < width / 2;
   const unit = portrait ? min(width / 83, height / 109) : min(width / 161, height / 74);
-  const center = portrait ? .46 : .48;
+  const center = portrait ? min(.46, .62 - 22.5 * unit / height) : .48;
   const type = name.map(({ x, y, coverage }) => {
     const second = x >= 82;
     return {
