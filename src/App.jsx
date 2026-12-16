@@ -1,95 +1,103 @@
-import { useEffect } from "react";
-import { CV_DATA } from "./data/cv-data.js";
-import { Topbar } from "./components/Topbar.jsx";
-import {
-  Hero,
-  Currently,
-  StatsStrip,
-  Projects,
-  Research,
-  Timeline,
-  Leadership,
-  Stack,
-  Contact,
-} from "./components/sections.jsx";
+import { useLayoutEffect, useRef } from "react";
+import { cv, email, interests, profiles, publication, story } from "./data/cv-data.js";
+import { mountStory } from "./motion/scene.js";
 
-const THEME_DEFAULTS = {
-  theme: "hud",
-  accent: "#38bdf8",
-  density: "regular",
-  grain: true,
-};
+const readingCV = new URLSearchParams(location.search).has("cv");
 
-const THEMES = {
-  hud: {
-    "--bg": "#070c18",
-    "--bg-2": "#0b1120",
-    "--surface": "#0f172a",
-    "--surface-2": "#111a2e",
-    "--border": "#1e293b",
-    "--border-2": "#243049",
-    "--text": "#e2e8f0",
-    "--text-dim": "#94a3b8",
-    "--text-muted": "#64748b",
-    "--highlight": "#f59e0b",
-  },
-  editorial: {
-    "--bg": "#f6f4ef",
-    "--bg-2": "#efece4",
-    "--surface": "#ffffff",
-    "--surface-2": "#fbfaf6",
-    "--border": "#e3ddd1",
-    "--border-2": "#d6cebd",
-    "--text": "#1a1a1a",
-    "--text-dim": "#5b5b5b",
-    "--text-muted": "#8a8a8a",
-    "--highlight": "#b45309",
-  },
-  terminal: {
-    "--bg": "#0a0a0a",
-    "--bg-2": "#0e0e0e",
-    "--surface": "#121212",
-    "--surface-2": "#161616",
-    "--border": "#1f1f1f",
-    "--border-2": "#2a2a2a",
-    "--text": "#d6f5d6",
-    "--text-dim": "#7fb47f",
-    "--text-muted": "#4f7a4f",
-    "--highlight": "#f5d76e",
-  },
-};
+function Links({ items }) {
+  return (
+    <div className="links">
+      {Object.entries(items).map(([label, href]) => (
+        <a key={label} href={href}>{label}<span aria-hidden="true"> ↗</span></a>
+      ))}
+    </div>
+  );
+}
 
-function applyTheme(t) {
-  const theme = THEMES[t.theme] || THEMES.hud;
-  const root = document.documentElement;
-  Object.entries(theme).forEach(([k, v]) => {
-    if (k.startsWith("--")) root.style.setProperty(k, v);
-  });
-  root.style.setProperty("--accent", t.accent);
-  root.dataset.theme = t.theme;
-  root.dataset.density = t.density;
-  root.dataset.grain = t.grain ? "on" : "off";
+function CV() {
+  return (
+    <main className="cv">
+      <h1>Geunhyoung (Aiden) Kim</h1>
+      <p>{interests}</p>
+      <Links items={{ [email]: `mailto:${email}`, ...profiles }} />
+      {Object.entries(cv).map(([heading, entries]) => (
+        <section key={heading}>
+          <h2>{heading}</h2>
+          <ul>
+            {entries.map(({ title, date, detail, links }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <small>{date}</small>
+                <p>{detail}</p>
+                {links && <Links items={links} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <a href="/">↑ Back to the story</a>
+    </main>
+  );
+}
+
+function Story() {
+  const root = useRef(null);
+  useLayoutEffect(() => mountStory(root.current), []);
+
+  return (
+    <main ref={root} className="story" id="home">
+      <canvas aria-hidden="true" />
+      <div className="art" aria-hidden="true">
+        <span className="token">token</span>
+        <div className="machines"><span>DGX Spark · Prefill</span><span>Mac Studio · Decode</span></div>
+        <div className="documents"><span>Invention</span><span>Prior art</span></div>
+      </div>
+      <section className="intro">
+        <h1>Aiden Kim</h1>
+        <p>{story.intro}</p>
+        <a className="scroll" href="#research" aria-label="Scroll to research">↓</a>
+      </section>
+      {["research", "systems", "pathtent"].map(id => {
+        const { label, title, question, text } = story[id];
+        return (
+          <div id={id} key={id} tabIndex={-1}>
+            <section className="chapter">
+              <small>{label}</small>
+              <h2>{title}</h2>
+              {question && <p className="question">{question}</p>}
+              <div className="answer">
+                <p>{text}</p>
+                {id === "research" && <Links items={publication} />}
+              </div>
+            </section>
+          </div>
+        );
+      })}
+      <section className="contact">
+        <h2>Aiden Kim</h2>
+        <a href={`mailto:${email}`}>{email}</a>
+        <Links items={{ ...profiles, CV: "?cv" }} />
+        <a className="scroll" href="#home" aria-label="Back to top">↑</a>
+      </section>
+    </main>
+  );
 }
 
 export default function App() {
-  useEffect(() => {
-    applyTheme(THEME_DEFAULTS);
-  }, []);
-
   return (
-    <div className="cv">
-      <Topbar identity={CV_DATA.identity} />
-      <main className="cv__main">
-        <Hero d={CV_DATA} />
-        <Currently d={CV_DATA} />
-        <StatsStrip d={CV_DATA} />
-        <Projects d={CV_DATA} />
-        <Research d={CV_DATA} />
-        <Timeline d={CV_DATA} />
-        <Leadership d={CV_DATA} />
-        <Stack d={CV_DATA} />
-        <Contact d={CV_DATA} />
-      </main>
-    </div>
+    <>
+      <header>
+        <a href={readingCV ? "/" : "#home"}>
+          {readingCV ? "← Story" : <>KAIST<span> MLAI Lab</span></>}
+        </a>
+        <nav>
+          <a href="/#research">Research</a>
+          <a href="/#pathtent">Pathtent</a>
+          <a href="?cv" aria-current={readingCV ? "page" : undefined}>CV</a>
+          <a href={`mailto:${email}`}>Email ↗</a>
+        </nav>
+      </header>
+      {readingCV ? <CV /> : <Story />}
+    </>
   );
 }

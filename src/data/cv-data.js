@@ -1,172 +1,100 @@
-export const CV_DATA = {
-  identity: {
-    name: "Aiden Kim",
-    nameKo: "김근형",
-    role: "ML Systems · LLM Inference",
-    location: "Daejeon, KR",
-    tz: "Asia/Seoul",
-    status: "MLAI Research",
-    blurb: "KAIST Aerospace undergraduate from Busan, expected to graduate in Feb 2028. I work on ML systems: sparse Mixture-of-Experts inference, LLM serving on Intel Gaudi and Apple Silicon, and measuring efficiency claims carefully.",
+export const email = "skybluejacket@kaist.ac.kr";
+const github = "https://github.com/AidenGeunGeun";
+export const profiles = {
+  GitHub: github,
+  LinkedIn: "https://www.linkedin.com/in/geunhyoung-aiden-kim-6788553a2/",
+  X: "https://x.com/VibeCodeAiden",
+};
+
+export const publication = {
+  Paper: "https://arxiv.org/abs/2610.37386",
+  Code: `${github}/calibration-free-moe`,
+};
+
+export const story = {
+  intro: "I like making the same model run faster on the same hardware.",
+  research: {
+    label: "01   Research",
+    title: "Activation sparsity",
+    question: "Which channels does this token need?",
+    text: "We select the top channels for each token without calibration data. Only those get the full computation.",
   },
-
-  socials: [
-    { label: "skybluejacket@kaist.ac.kr", short: "EMAIL", href: "mailto:skybluejacket@kaist.ac.kr", kind: "email" },
-    { label: "@AidenGeunGeun", short: "GH", href: "https://github.com/AidenGeunGeun", kind: "github" },
-    { label: "@VibeCodeAiden", short: "X", href: "https://x.com/VibeCodeAiden", kind: "x" },
-    { label: "geun._.daeng", short: "IG", href: "https://instagram.com/geun._.daeng", kind: "ig" },
-  ],
-
-  currently: [
-    {
-      org: "KAIST MLAI Lab",
-      role: "Undergraduate researcher",
-      status: "RESEARCH",
-      statusTone: "sky",
-      detail: "Efficient MoE inference under Prof. Sung Ju Hwang. First-author preprint on calibration-free channel selection for MoE decoding (arXiv 2610.37386); earlier, GPU prefill to Apple Silicon/MLX decode serving in SGLang.",
-      meta: "Jun 2026 — Present",
-    },
-    {
-      org: "Pathtent",
-      role: "Co-founder & CTO",
-      status: "PRE-LAUNCH",
-      statusTone: "amber",
-      detail: "Patents without the pain. Drafts spec documents alongside you and surfaces the closest prior art — replacing KIPRIS-dependent workflows with a purpose-built database.",
-      meta: "B2B SaaS",
-    },
-    {
-      org: "KAIST Aerospace Engineering",
-      role: "Undergraduate · expected Feb 2028",
-      status: "ENROLLED",
-      statusTone: "muted",
-      detail: "B.S. in Aerospace Engineering, with research in ML systems and guidance & control.",
-      meta: "B.S. · 2022–2028",
-    },
-  ],
-
-  projects: [
-    { name: "calibration-free-moe", cat: "research", lang: "Python", desc: "Code for arXiv 2610.37386: calibration-free channel selection for MoE decoding in vLLM with Triton kernels.", href: "https://github.com/AidenGeunGeun/calibration-free-moe" },
-    { name: "recall", cat: "agent", lang: "TypeScript", desc: "Semantic memory for AI agents. Cross-session continuity without bloating context.", href: "https://github.com/AidenGeunGeun/recall" },
-    { name: "transcribe-cli", cat: "agent", lang: "TypeScript", desc: "Local document-to-markdown OCR for PDFs, DOCX, images, and more.", href: "https://github.com/AidenGeunGeun/transcribe-cli" },
-    { name: "code-intel", cat: "agent", lang: "TypeScript", desc: "Lightweight code intelligence and navigation for agent workflows.", href: "https://github.com/AidenGeunGeun/code-intel" },
-    { name: "exa-cli", cat: "agent", lang: "TypeScript", desc: "Three-tier web research via the Exa Search API for agents.", href: "https://github.com/AidenGeunGeun/exa-cli" },
-    { name: "todoist-cli", cat: "agent", lang: "TypeScript", desc: "JSON-first Todoist CLI for agent task and project workflows.", href: "https://github.com/AidenGeunGeun/todoist-cli" },
-    { name: "OpencodeOrchestra", cat: "agent", lang: "TypeScript", desc: "Multi-layer agent orchestration. PM plans, specialists execute.", href: "https://github.com/AidenGeunGeun/OpencodeOrchestra" },
-    { name: "opencode-context-compress", cat: "agent", lang: "TypeScript", desc: "Manual-first context compression. You own the when.", href: "https://github.com/AidenGeunGeun/opencode-context-compress" },
-    { name: "the-hive", cat: "agent", lang: "TypeScript", desc: "Swarm coordination layer for multi-agent task execution.", href: "https://github.com/AidenGeunGeun/the-hive" },
-    { name: "image-gen", cat: "agent", lang: "TypeScript", desc: "JSON-in / JSON-out image generation CLI for agents.", href: "https://github.com/AidenGeunGeun/image-gen", extra: "npm @skybluejacket/image-gen" },
-    { name: "thinking-token", cat: "research", lang: "TypeScript", desc: "Token budget reasoning and introspection for LLM agents.", href: "https://github.com/AidenGeunGeun/thinking-token" },
-    { name: "PINN_Guidance", cat: "aerospace", lang: "Python", desc: "Physics-informed neural networks for missile guidance.", href: "https://github.com/AidenGeunGeun/PINN_Guidance" },
-    { name: "hvt-missile-sim", cat: "aerospace", lang: "Python", desc: "High-value target missile engagement simulation.", href: "https://github.com/AidenGeunGeun/hvt-missile-sim" },
-    { name: "6dofsim", cat: "aerospace", lang: "MATLAB", desc: "Six-degree-of-freedom flight dynamics simulator.", href: "https://github.com/AidenGeunGeun/6dofsim" },
-    { name: "Coop_guidance", cat: "aerospace", lang: "MATLAB", desc: "Cooperative guidance law design and analysis.", href: "https://github.com/AidenGeunGeun/Coop_guidance" },
-    { name: "GraduateKAIST", cat: "web", lang: "TypeScript", desc: "KAIST graduation planning tool. Live at graduatekaist.vercel.app.", href: "https://github.com/AidenGeunGeun/GraduateKAIST", extra: "graduatekaist.vercel.app" },
-    { name: "ZoomToText", cat: "systems", lang: "Python", desc: "Real-time Zoom audio transcription and text extraction pipeline.", href: "https://github.com/AidenGeunGeun/ZoomToText" },
-  ],
-
-  categories: [
-    { id: "all", label: "All" },
-    { id: "agent", label: "Agent Infra" },
-    { id: "aerospace", label: "Aerospace" },
-    { id: "research", label: "Research" },
-    { id: "web", label: "Web" },
-    { id: "systems", label: "Systems" },
-  ],
-
-  research: [
-    {
-      title: "Calibration-Free MoE Activation Sparsity — KAIST MLAI Lab",
-      advisor: "Prof. Sung Ju Hwang",
-      span: "Aug 2026 — present",
-      role: "First author · arXiv 2610.37386",
-      detail: "Top-k channel selection over a resident ternary weight sketch with low-rank recovery, no calibration data. Across three post-trained MoE models and three benchmarks, keeps 98.1% of full-model accuracy while reading 17.8% of routed-expert weights; MoE blocks run 1.60–1.90× faster than optimized vLLM at batch 1.",
-      tags: ["MoE", "Sparse Decoding", "vLLM", "Triton"],
-    },
-    {
-      title: "Kimi K3 on Intel Gaudi 2 — DeepAuto.ai",
-      advisor: "Research Engineer (full-time, project-based)",
-      span: "Aug — Sep 2026",
-      role: "Independent Gaudi 2 bring-up",
-      detail: "Brought up a 2.8-trillion-parameter MoE model on Intel Gaudi 2 from scratch: a hub-and-spoke design across 16 accelerators with custom Gaudi kernels for 4-bit expert weights and linear attention. On an expert-pruned checkpoint, reached 8.7 tok/s single-user decode, made MoE prefill 26.6× faster, and cut time to first token from 104.5 s to 9.3 s.",
-      tags: ["Intel Gaudi", "TPC Kernels", "MoE Serving"],
-    },
-    {
-      title: "Heterogeneous LLM Serving — KAIST MLAI Lab",
-      advisor: "Prof. Sung Ju Hwang",
-      span: "Jun — Jul 2026",
-      role: "Team of four · PD path and benchmarking",
-      detail: "DGX Spark prefill to Mac Studio MLX decode in an SGLang fork with a TCP KV-cache transfer backend. On Qwen3.6-35B-A3B (8,192-token inputs, concurrency 4), aggregate output throughput +38.3% and mean end-to-end latency −34.8% versus one DGX Spark, at the cost of a worse p95 time to first token.",
-      tags: ["LLM Systems", "MLX", "PD Disaggregation"],
-    },
-    {
-      title: "Residual RL for Quadrotor Rotor-Loss Recovery",
-      advisor: "With Israel John Peñalosa",
-      span: "Oct 2026",
-      role: "Second author · Future Aerospace Conference 2026",
-      detail: "NMPC teacher distillation plus residual PPO, trained on a GPU-batched simulator (1,450 episodes/s on one RTX 4090). Recovers 65 of 84 stress cases, versus 38 for the prior learned policy and 61 for the NMPC teacher, which is too slow for the 50 ms control period.",
-      tags: ["Reinforcement Learning", "Distillation", "Fault-Tolerant Control"],
-    },
-    {
-      title: "KAIST Flight Dynamics & Control Lab (FDCL)",
-      advisor: "Prof. Chang Hoon Lee",
-      span: "2025",
-      role: "Undergraduate Research Program",
-      detail: "Air-to-air missile reachability: launch-envelope boundaries generated offline and interpolated online across altitude, speed, and pitch, targeting 30 Hz for HUD rendering. Deployment on embedded cockpit avionics was out of scope.",
-      tags: ["Guidance & Control", "Real-time", "HUD"],
-    },
-    {
-      title: "Cooperative Missile Interception",
-      advisor: "Undergraduate research",
-      span: "2024 — 2025",
-      role: "Undergraduate researcher",
-      detail: "Cooperative guidance and engagement geometry for multi-interceptor scenarios. Sim-driven study of coordination strategies against high-value targets.",
-      tags: ["Cooperative Guidance", "6-DoF Sim", "Engagement Geometry"],
-    },
-    {
-      title: "PINNs for Aerospace Guidance",
-      advisor: "Independent track · on hold",
-      span: "mid-2025 — Jan 2026",
-      role: "Independent research",
-      detail: "PINN-based real-time trajectory generation for 1-v-1 air-to-air engagement — 3-DOF dynamics, receding-horizon inference, PMP/HJB-style constraints. On hold since Jan 2026.",
-      tags: ["PINNs", "Trajectory", "ML × Aerospace"],
-    },
-  ],
-
-  timeline: [
-    { year: "2026", title: "arXiv 2610.37386 — first-author preprint", detail: "Channel Selection for Mixture-of-Experts Decoding Needs No Calibration Data (with Sung Ju Hwang).", kind: "research" },
-    { year: "2026", title: "Future Aerospace Conference — rotor-loss recovery paper", detail: "NMPC teacher distillation and residual RL for quadrotor recovery (second author).", kind: "research" },
-    { year: "2026", title: "Research Engineer — DeepAuto.ai", detail: "Full-time, Aug–Sep 2026: Kimi K3 serving on Intel Gaudi 2.", kind: "primary" },
-    { year: "2026 —", title: "Undergraduate Researcher — KAIST MLAI Lab", detail: "Efficient MoE inference and heterogeneous LLM serving under Prof. Sung Ju Hwang.", kind: "research" },
-    { year: "2026", title: "CTO, Pathtent", detail: "Pre-launch B2B SaaS, building from zero.", kind: "primary" },
-    { year: "2026", title: "Airbus Fly Your Ideas — Round 2", detail: "Advanced to the mentored Round 2 from 360+ teams worldwide; did not advance to the three-team final.", kind: "primary" },
-    { year: "2025", title: "Hanwha Aerospace Special Award", detail: "ROK Air Force Academy Academic Conference.", kind: "award" },
-    { year: "2025", title: "Undergraduate Research Program — KAIST FDCL", detail: "Prof. Chang Hoon Lee. Real-time missile reachability for HUD rendering (30 Hz target); embedded avionics out of scope.", kind: "research" },
-    { year: "2025 — 2026", title: "PINNs for Aerospace — on hold", detail: "Physics-informed neural networks for real-time 1-v-1 engagement trajectory generation (3-DOF, PMP/HJB constraints). On hold since Jan 2026.", kind: "research" },
-    { year: "2024 — 2025", title: "President, ASCEND", detail: "KAIST's fastest-growing & largest student organization during my term.", kind: "org" },
-    { year: "2024 — 2025", title: "Undergraduate Research — Cooperative Interception", detail: "Cooperative guidance for multi-interceptor engagement against high-value targets.", kind: "research" },
-    { year: "2023", title: "Vice President, Silver Lining", detail: "First international-focused KAIST club to earn official 정동아리 status.", kind: "org" },
-    { year: "2023", title: "Declared Aerospace Engineering", detail: "KAIST.", kind: "edu" },
-    { year: "2022", title: "Freshman Student Council — Design & Planning", detail: "KAIST.", kind: "org" },
-    { year: "2022", title: "Entered KAIST", detail: "Class of 2028 (expected).", kind: "edu" },
-    { year: "—", title: "Busan Science High School (부산과학고, 17기)", detail: "Graduated.", kind: "edu" },
-  ],
-
-  orgs: [
-    { role: "President", org: "ASCEND", span: "2024 — 2025", note: "KAIST's international sports club. Fastest-growing and largest student organization during my term." },
-    { role: "Vice President", org: "Silver Lining", span: "2023", note: "International-focused student club. First of its kind to earn 정동아리 status at KAIST." },
-    { role: "Design & Planning", org: "Freshman Council", span: "2022", note: "KAIST freshman student council." },
-  ],
-
-  stack: {
-    Languages: ["Python", "TypeScript", "MATLAB", "Bash", "LaTeX"],
-    "ML systems": ["PyTorch", "vLLM", "SGLang", "MLX", "Triton", "Intel Gaudi (TPC)"],
-    Web: ["React", "Next.js", "FastAPI", "PostgreSQL"],
-    Aerospace: ["6-DoF Sim", "Guidance Laws", "Real-time HUD"],
+  systems: {
+    label: "02   Systems",
+    title: "Split inference",
+    text: "I built the handoff between two machines. A DGX Spark processes the prompt, then a Mac Studio generates the answer one token at a time.",
   },
+  pathtent: {
+    label: "03   Engineering",
+    title: "Pathtent",
+    text: "As co-founder and CTO, I lead engineering. We compare each feature of an invention with passages from earlier patents.",
+  },
+};
 
-  stats: [
-    { value: "98", unit: "%", label: "Accuracy kept at 17.8% of MoE expert reads (arXiv 2610.37386)" },
-    { value: "16", unit: "", label: "Gaudi 2 HPUs serving Kimi K3" },
-    { value: "3", unit: "", label: "KAIST student orgs led, 2022–2025" },
-    { value: "1", unit: "", label: "Hanwha Aerospace Special Award · 2025" },
+export const interests = "I study efficient AI and activation sparsity. I’m also interested in model architectures and pretraining.";
+
+export const cv = {
+  Publications: [
+    {
+      title: "Channel Selection for Mixture-of-Experts Decoding Needs No Calibration Data",
+      date: "2026",
+      detail: "G. Kim, S. J. Hwang · arXiv preprint",
+      links: publication,
+    },
+    {
+      title: "NMPC Teacher Distillation and Residual Reinforcement Learning for Low-Altitude Quadrotor Recovery after Rotor Loss",
+      date: "2026",
+      detail: "I. J. Peñalosa, G. Kim (equal contribution) · Future Aerospace Academic Conference",
+    },
+  ],
+  Education: [
+    {
+      title: "KAIST",
+      date: "2022 – Aug 2027",
+      detail: "B.S. in Aerospace Engineering, expected August 2027",
+    },
+  ],
+  Experience: [
+    {
+      title: "KAIST MLAI Lab",
+      date: "Jun 2026 – present",
+      detail: "Undergraduate researcher with Prof. Sung Ju Hwang. I work on sparse MoE decoding and inference across NVIDIA GPUs and Apple Silicon.",
+    },
+    {
+      title: "Pathtent",
+      date: "2025 – present",
+      detail: "Co-founder and CTO. I lead engineering for patent and trademark search.",
+    },
+    {
+      title: "DeepAuto.ai",
+      date: "Aug – Sep 2026",
+      detail: "Research engineer. I worked on serving Kimi K3 on Intel Gaudi 2.",
+    },
+  ],
+  "Selected projects": [
+    {
+      title: "KAIST Mail",
+      date: "2026",
+      detail: "Friends skipped school email because of the login. This Rust client keeps their sessions alive and lets agents search their inboxes.",
+      links: { Code: `${github}/kaist-mail` },
+    },
+    {
+      title: "OpenCode Context Compress",
+      date: "2026",
+      detail: "An OpenCode plugin that removes stale tool output and lets the working agent summarize long sessions.",
+      links: { Code: `${github}/opencode-context-compress` },
+    },
+  ],
+  Awards: [
+    {
+      title: "Hanwha Aerospace Special Award",
+      date: "2025 & 2026",
+      detail: "Future Aerospace Academic Conference, Republic of Korea Air Force Academy",
+    },
+    {
+      title: "Airbus Fly Your Ideas",
+      date: "2026",
+      detail: "Team lead · Mentored second round",
+    },
   ],
 };
