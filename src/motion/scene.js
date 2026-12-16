@@ -1,4 +1,4 @@
-import { ease, field, sampleName } from "./field.js";
+import { cue, ease, field, sampleName } from "./field.js";
 
 function glyphs() {
   const atlas = document.createElement("canvas");
@@ -27,36 +27,46 @@ export function mountStory(root) {
   const atlas = glyphs();
   const art = find(".art");
   const token = find(".token");
-  const layers = [
-    [find(".intro"), -1, .03, .24],
-    [find("#research section"), 1.2, 2.29, 2.53],
-    [find(".question"), 1.2, 1.65, 1.78],
-    [find("#research .answer"), 1.78, 2.29, 2.53],
-    [token, 1.34, 2, 2.15],
-    [find("#systems section"), 2.71, 3.89, 4.11],
-    [find(".machines"), 2.81, 3.89, 4.07],
-    [find("#pathtent section"), 4.23, 5, 5.19],
-    [find(".documents"), 4.32, 5, 5.19],
-    [find(".contact"), 5.75, 7, 8],
-  ];
+  const awards = find(".awards");
+  root.style.setProperty("--range", `${cue.end * 100}svh`);
+  const stops = { research: cue.lock + .26, systems: cue.decode + .06, pathtent: cue.match + .08 };
+  for (const [id, position] of Object.entries(stops)) {
+    find(`#${id}`).style.setProperty("--stop", `${position * 100}svh`);
+  }
+
+  const layers = [];
+  function reveal(selector, enter, exit) {
+    root.querySelectorAll(selector).forEach((node, i) => {
+      layers.push({ node, enter: enter + .035 * i, exit: exit + .018 * i });
+    });
+  }
+  reveal(".intro", -1, .015);
+  reveal("#research small, #research h2", cue.channels - .14, cue.split - .17);
+  reveal(".question", cue.channels - .04, cue.lock - .29);
+  reveal("#research .answer > *", cue.lock - .03, cue.split - .18);
+  reveal(".token", cue.channels - .03, cue.lock - .07);
+  reveal("#systems .chapter > *", cue.prefill - .13, cue.hinge - .18);
+  reveal(".machines span", cue.prefill - .06, cue.hinge - .16);
+  reveal("#pathtent .chapter > *", cue.pages - .14, cue.fan - .18);
+  reveal(".documents span", cue.pages - .04, cue.fan - .16);
+  reveal(".awards h2, .awards p, .awards li", cue.awards - .08, cue.sweep - .2);
+  reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
-  let frame, draw, ratio, range, lastProgress, lastPaint;
+  let frame, draw, ratio, range, lastProgress;
 
   function stamp(x, y, angle, size, alpha, glyph) {
     const c = Math.cos(angle) * ratio;
     const s = Math.sin(angle) * ratio;
     ctx.setTransform(c, s, -s, c, x * ratio, y * ratio);
-    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.drawImage(atlas, glyph * 32, 0, 32, 32, -size / 2, -size / 2, size, size);
   }
 
   function render(now) {
     frame = requestAnimationFrame(render);
-    const p = 6 * window.scrollY / range;
-    // Breathing light needs only a few updates per second at rest.
-    if (p === lastProgress && now - lastPaint < 80) return;
-    lastPaint = now;
+    const p = cue.end * window.scrollY / range;
+    if (p === lastProgress && p >= cue.prefill && p <= cue.sweep) return;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const cursor = draw(p, now * .00085, stamp);
@@ -64,9 +74,9 @@ export function mountStory(root) {
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
     token.style.top = `calc(${cursor.y * 100}% - 12px)`;
-    for (const [node, enter, exit, end] of layers) {
-      const incoming = ease(enter, enter + .21, p);
-      const outgoing = ease(exit, end, p);
+    for (const { node, enter, exit } of layers) {
+      const incoming = ease(enter, enter + .2, p);
+      const outgoing = ease(exit, exit + .16, p);
       const opacity = incoming - outgoing;
       node.style.opacity = opacity;
       node.style.translate = `0 ${(1 - incoming - outgoing) * 15}px`;
@@ -82,14 +92,14 @@ export function mountStory(root) {
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     range = root.offsetHeight - height;
-    draw = field(name, width, height, art.getBoundingClientRect());
+    draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect());
     lastProgress = undefined;
     render(performance.now());
   }
 
   function layout() {
     root.classList.toggle("motion", motion.matches);
-    for (const [node] of layers) {
+    for (const { node } of layers) {
       node.removeAttribute("style");
       node.inert = false;
     }
@@ -103,6 +113,7 @@ export function mountStory(root) {
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  observer.observe(awards);
   motion.addEventListener("change", layout);
   document.addEventListener("visibilitychange", resize);
   return () => {

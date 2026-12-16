@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { cv, email, interests, profiles, publication, story } from "./data/cv-data.js";
+import { aerospace, award, cv, email, interests, profiles, publication, story } from "./data/cv-data.js";
 import { mountStory } from "./motion/scene.js";
 
 const readingCV = new URLSearchParams(location.search).has("cv");
@@ -73,6 +73,15 @@ function Story() {
           </div>
         );
       })}
+      <section className="awards">
+        <h2>{award.title}</h2>
+        <p>{award.detail}</p>
+        <ul>
+          {aerospace.map(({ date, project }) => (
+            <li key={date}><time>{date}</time>{project}</li>
+          ))}
+        </ul>
+      </section>
       <section className="contact">
         <h2>Aiden Kim</h2>
         <a href={`mailto:${email}`}>{email}</a>

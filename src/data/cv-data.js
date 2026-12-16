@@ -33,6 +33,28 @@ export const story = {
 
 export const interests = "I study efficient AI and activation sparsity. I’m also interested in model architectures and pretraining.";
 
+const conference = "Future Aerospace Academic Conference";
+export const aerospace = [
+  {
+    date: "2026",
+    project: "Quadrotor recovery after rotor loss",
+    title: "NMPC Teacher Distillation and Residual Reinforcement Learning for Low-Altitude Quadrotor Recovery after Rotor Loss",
+    detail: `I. J. Peñalosa, G. Kim (equal contribution) · ${conference}`,
+  },
+  {
+    date: "2025",
+    project: "Cooperative engagement algorithm",
+    title: "Design and Evaluation of a Cooperative Engagement Algorithm against a Highly Maneuverable, High-Speed Target",
+    detail: `G. Kim · ${conference}`,
+  },
+];
+
+export const award = {
+  title: "Hanwha Aerospace Special Award",
+  date: aerospace.map(item => item.date).reverse().join(" & "),
+  detail: `${conference}, Republic of Korea Air Force Academy`,
+};
+
 export const cv = {
   Publications: [
     {
@@ -41,11 +63,7 @@ export const cv = {
       detail: "G. Kim, S. J. Hwang · arXiv preprint",
       links: publication,
     },
-    {
-      title: "NMPC Teacher Distillation and Residual Reinforcement Learning for Low-Altitude Quadrotor Recovery after Rotor Loss",
-      date: "2026",
-      detail: "I. J. Peñalosa, G. Kim (equal contribution) · Future Aerospace Academic Conference",
-    },
+    ...aerospace,
   ],
   Education: [
     {
@@ -86,11 +104,7 @@ export const cv = {
     },
   ],
   Awards: [
-    {
-      title: "Hanwha Aerospace Special Award",
-      date: "2025 & 2026",
-      detail: "Future Aerospace Academic Conference, Republic of Korea Air Force Academy",
-    },
+    award,
     {
       title: "Airbus Fly Your Ideas",
       date: "2026",
