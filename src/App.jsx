@@ -17,7 +17,7 @@ function Links({ items }) {
 function CV() {
   return (
     <main className="cv">
-      <h1>Geunhyoung (Aiden) Kim</h1>
+      <h1>Geunhyoung (Aiden)&nbsp;Kim</h1>
       <p>{interests}</p>
       <Links items={{ [email]: `mailto:${email}`, ...profiles }} />
       {Object.entries(cv).map(([heading, entries]) => (

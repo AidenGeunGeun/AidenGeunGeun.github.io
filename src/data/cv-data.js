@@ -17,17 +17,17 @@ export const story = {
     label: "01   Research",
     title: "Activation sparsity",
     question: "Which channels does this token need?",
-    text: "We select the top channels for each token without calibration data. Only those get the full computation.",
+    text: "We pick each token’s top channels without calibration data and compute only those in full.",
   },
   systems: {
     label: "02   Systems",
     title: "Split inference",
-    text: "I built the handoff between two machines. A DGX Spark processes the prompt, then a Mac Studio generates the answer one token at a time.",
+    text: "I built the handoff: a DGX Spark reads the prompt and a Mac Studio generates the reply.",
   },
   pathtent: {
     label: "03   Engineering",
     title: "Pathtent",
-    text: "As co-founder and CTO, I lead engineering. We compare each feature of an invention with passages from earlier patents.",
+    text: "I lead engineering as co-founder and CTO. We match an invention’s features to passages in earlier patents.",
   },
 };
 
@@ -50,15 +50,15 @@ export const cv = {
   Education: [
     {
       title: "KAIST",
-      date: "2022 – Aug 2027",
-      detail: "B.S. in Aerospace Engineering, expected August 2027",
+      date: "2022 – Aug 2027 (expected)",
+      detail: "B.S. in Aerospace Engineering",
     },
   ],
   Experience: [
     {
       title: "KAIST MLAI Lab",
       date: "Jun 2026 – present",
-      detail: "Undergraduate researcher with Prof. Sung Ju Hwang. I work on sparse MoE decoding and inference across NVIDIA GPUs and Apple Silicon.",
+      detail: "Undergraduate researcher with Prof. Sung Ju Hwang. Sparse MoE decoding and inference across NVIDIA GPUs and Apple Silicon.",
     },
     {
       title: "Pathtent",
@@ -68,20 +68,20 @@ export const cv = {
     {
       title: "DeepAuto.ai",
       date: "Aug – Sep 2026",
-      detail: "Research engineer. I worked on serving Kimi K3 on Intel Gaudi 2.",
+      detail: "Research engineer on the team serving Kimi K3 on Intel Gaudi 2.",
     },
   ],
   "Selected projects": [
     {
       title: "KAIST Mail",
       date: "2026",
-      detail: "Friends skipped school email because of the login. This Rust client keeps their sessions alive and lets agents search their inboxes.",
+      detail: "Friends skipped school email because of the login. I built a Rust client that stays signed in and lets agents search mail.",
       links: { Code: `${github}/kaist-mail` },
     },
     {
       title: "OpenCode Context Compress",
       date: "2026",
-      detail: "An OpenCode plugin that removes stale tool output and lets the working agent summarize long sessions.",
+      detail: "Keeps long sessions in context by pruning stale tool output and letting the agent summarize its own work.",
       links: { Code: `${github}/opencode-context-compress` },
     },
   ],
