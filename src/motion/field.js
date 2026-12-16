@@ -1,4 +1,4 @@
-const { PI, sin, cos, min, max, abs } = Math;
+const { PI, sin, cos, min, max } = Math;
 const side = 48;
 const active = new Set([3, 11, 12, 20, 28, 32, 42]);
 
@@ -10,8 +10,8 @@ export function ease(start, end, value) {
 const mix = (a, b, t) => a + (b - a) * t;
 const wave = u => -.077 * sin(2 * PI * u + .5);
 
-// Each outline sits on the same 20-row type grid. The small offsets soften
-// the stepped outline without filling the spaces between individual marks.
+// Custom outlines on a 20-row type grid. Supersample the curves so the
+// strokes have soft edges without filling the spaces between marks.
 const letters = [
   [0, "M0 20L7 0H11L18 20H14.5L12.6 14.4H5.3L3.4 20Z M6.1 11.8H11.8L9 3Z"],
   [20, "M0 0H3V3H0Z M0 5.6H3V20H0Z"],
@@ -72,17 +72,18 @@ export function field(name, width, height, art) {
       const heading = line === 0 || line === 1;
       const end = [34, 23, 0, 45, 43, 39, 0, 46, 45, 31, 0, 44, 37, 46, 45, 31, 0, 43, 45, 42, 36, 0, 44, 28][line];
       const ink = col < end && (col + line * 3) % 9 !== 7;
+      const phase = sin(col * 7 + row * 13);
       marks.push({
-        letter, copies, u, v, line, page, heading, match, ink, selected: active.has(col),
-        phase: sin(col * 7 + row * 13),
+        letter, u, v, line, page, heading, match, ink, phase, selected: active.has(col),
         channelY: .19 + wave(u) + .72 * v,
-        glyph: letter.coverage < .34 ? 2 : letter.coverage < .8 || (letter.x + 3 * letter.y) % 7 === 0 ? 1 : 0,
+        glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
+        alpha: 1 - (1 - (.35 + .61 * letter.coverage)) ** (1 / copies),
       });
     }
   }
 
   const { left, top, width: w, height: h } = art;
-  const size = min(w / 55, h / 63);
+  const size = min(w / 49, h / 58);
   function draw(p, time, stamp) {
     const open = ease(.3, .88, p);
     const close = ease(5.25, 5.92, p);
@@ -102,40 +103,40 @@ export function field(name, width, height, art) {
       let x = .13 + .74 * u;
       let y = m.channelY;
       let angle = 0;
-      let scale = size;
+      let scale = size * (1 + .36 * fold);
       const lit = ease(0, .11, scan - .88 * u - .09 * v);
       let light = mix(.52 + .23 * shade + .08 * phase, m.selected ? .99 : .12 + .03 * shade, lit);
 
       if (split > 0) {
-        const prefill = ease(2.89, 3.1, p - v * .18);
-        const decode = ease(3.5, 3.58, p - .23 * u);
+        const prefill = ease(2.85, 3.01, p - u * .18);
+        const decode = ease(3.48, 3.57, p - .23 * u);
         const packet = !page && line >= 19;
-        const transfer = packet ? ease(3.18, 3.46, p - .025 * u) : 0;
+        const transfer = packet ? ease(3.18, 3.45, p - .025 * u) : 0;
         const slope = .09 * (u - .5);
-        const spread = 1 - .75 * sin(PI * transfer);
-        const localY = line / 24;
+        const spread = 1 - .8 * sin(PI * transfer);
+        const localY = (line - 19 * transfer) / 24;
         const sx = .5 + (.68 * (u - .5) + .19 * (.5 - localY)) * spread;
-        const sy = .15 + .29 * localY + slope * spread + .41 * page + .16 * transfer;
+        const sy = .14 + .27 * line / 24 + slope * spread + .46 * page + .19 * transfer;
         const machineLight = page
-          ? .14 + decode * (.56 + .22 * cos(45 * u))
-          : .36 + prefill * (packet ? .64 : .38 - .44 * ease(3.16, 3.4, p));
+          ? .19 + decode * (.57 + .23 * cos(45 * u))
+          : .24 + prefill * (packet ? .76 : .52 - .45 * ease(3.16, 3.4, p));
         x = mix(x, sx, split);
         y = mix(y, sy, split);
         angle = -.87 * split;
         light = mix(light, machineLight + phase * .08, split);
-        scale *= 1 - .21 * split;
+        scale *= 1 - .1 * split;
       }
 
       if (paper > 0) {
         const reveal = ease(4.45, 4.7, p - .14 * u);
         const match = m.match ? reveal : 0;
         const dx = .035 + page * .5 + .41 * u + .045 * (line / 23 - .5);
-        const dy = .13 + .63 * line / 23 + .078 * (.5 - u) - .028 * match;
+        const dy = .12 + .68 * line / 23 + .068 * (.5 - u) - .019 * match;
         x = mix(x, dx, paper);
         y = mix(y, dy, paper);
-        angle = mix(angle, 1.36, paper);
-        light = mix(light, m.ink ? mix((m.heading ? .68 : .37) + .14 * phase, 1, match) : .02, paper);
-        scale = mix(scale, w / 112 * (m.heading ? 1.24 : 1 + .14 * match), paper);
+        angle = mix(angle, 1.4, paper);
+        light = mix(light, m.ink ? mix((m.heading ? .78 : .48) + .15 * phase, 1, match) : .015, paper);
+        scale = mix(scale, min(w / 78, h / 37) * (m.heading ? 1.15 : 1 + .38 * match), paper);
       }
 
       const twist = (v - .5) * 4 + u * 9;
@@ -157,8 +158,7 @@ export function field(name, width, height, art) {
       const tx = letter.x + bend * arc * .55 * sin(b);
       const ty = letter.y + bend * (arc * sin(a) + .3 * (letter.y - height * center));
       const amount = ease(.13 * u, .87 + .13 * u, open * (1 - close));
-      const alpha = 1 - (1 - (.35 + .57 * letter.coverage)) ** (1 / m.copies);
-      const brightness = mix(alpha, light, amount) * (.93 + .07 * shade);
+      const brightness = mix(m.alpha, light, amount) * (.93 + .07 * shade);
       stamp(mix(tx, x, amount), mix(ty, y, amount), mix(.65 * bend * cos(a), angle, amount),
         mix(unit, scale, amount), brightness, m.glyph);
     }

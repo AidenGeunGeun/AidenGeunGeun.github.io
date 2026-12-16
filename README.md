@@ -20,7 +20,12 @@ npm run preview
 
 ## Content
 
-Site content lives in [`src/data/cv-data.js`](src/data/cv-data.js).
+The portfolio opens at `/`. Link to `/#research` or `/#pathtent` for a chapter, or `/?cv`
+for the text CV. With reduced motion enabled the story reads as a single static page.
+
+Edit public copy and links in [`src/data/cv-data.js`](src/data/cv-data.js).
+[`src/motion/field.js`](src/motion/field.js) maps the lettering to the illustrations;
+[`src/motion/scene.js`](src/motion/scene.js) ties them and the captions to native scroll.
 
 ## Deploy
 
