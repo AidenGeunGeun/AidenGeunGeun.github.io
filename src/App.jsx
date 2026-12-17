@@ -141,7 +141,7 @@ export default function App() {
         <a href={readingCV ? storyURL : "#home"}>
           {readingCV ? "← Story" : <>KAIST<span> MLAI Lab</span></>}
         </a>
-        {!readingCV && <button className="ambient" aria-label="Pause ambient motion" />}
+        {!readingCV && <button type="button" className="ambient" aria-label="Pause ambient motion" />}
         <nav>
           <a href="/#research">Research</a>
           <a href="/#pathtent">Pathtent</a>

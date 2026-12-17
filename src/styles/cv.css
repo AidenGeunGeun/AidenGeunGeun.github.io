@@ -52,6 +52,7 @@ body:not(:has(.motion)) header { background: #080808; }
 .ambient { display: none; }
 body:has(.motion) .ambient {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -253,7 +254,7 @@ canvas, .art { display: none; }
   header > a span { display: none; }
   .cv { width: 87%; }
 }
-@media (max-width: 385px) {
+@media (max-width: 440px) {
   body:has(.motion) header > a span { display: none; }
 }
 

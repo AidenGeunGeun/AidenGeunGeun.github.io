@@ -44,7 +44,9 @@ function grains(ctx, ratio) {
     if (light < .012) return;
     const ink = light * 178 * ratio;
     dot(x, y, ink);
-    dot(x + dx * ratio, y + dy * ratio, ink * .75);
+    dx *= ratio;
+    dy *= ratio;
+    dot(x + dx, y + dy, ink * .75);
     if (ratio > 1) dot(x + dx * .5, y + dy * .5, ink * (ratio - 1));
   }
 
@@ -58,7 +60,8 @@ function grains(ctx, ratio) {
 export function mountStory(root) {
   const find = selector => root.querySelector(selector);
   const canvas = find("canvas");
-  const pause = document.querySelector(".ambient");
+  const header = document.querySelector("header");
+  const pause = header.querySelector(".ambient");
   const ctx = canvas.getContext("2d");
   ctx.resetTransform();
   const name = sampleName(path => {
@@ -152,7 +155,6 @@ export function mountStory(root) {
   function toggleAmbient() {
     const paused = pause.classList.toggle("paused");
     pause.setAttribute("aria-label", `${paused ? "Resume" : "Pause"} ambient motion`);
-    lastFrame = performance.now();
   }
 
   function stamp(x, y, angle, size, alpha, glyph) {
@@ -211,9 +213,15 @@ export function mountStory(root) {
     }
   }
 
-  function resize() {
+  function resume() {
     cancelAnimationFrame(frame);
     if (!motion.matches || document.hidden) return;
+    if (!draw) resize();
+    lastFrame = performance.now();
+    render(lastFrame);
+  }
+
+  function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     ratio = Math.min(2, devicePixelRatio);
     canvas.width = width * ratio;
@@ -228,17 +236,16 @@ export function mountStory(root) {
     const text = [...root.querySelectorAll(".chapter")];
     const contact = find(".contact .links");
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
-      header: pause.parentElement.offsetHeight,
+      header: header.offsetHeight,
       introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
       introHeight: intro.height, introWidth: intro.width,
       chapterTop: text[0].offsetTop,
       bottoms: text.map(chapter => chapter.offsetTop + chapter.offsetHeight),
       contactBottom: find(".contact").offsetTop + contact.offsetTop + contact.offsetHeight,
       arrow: find(".intro .scroll").offsetTop + find(".intro").offsetTop + 22,
+      contactX: find(".contact .scroll").getBoundingClientRect().left + 22,
     });
     lastProgress = undefined;
-    lastFrame = performance.now();
-    render(lastFrame);
   }
 
   function layout() {
@@ -252,12 +259,15 @@ export function mountStory(root) {
   }
 
   layout();
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => {
+    draw = undefined;
+    resume();
+  });
   observer.observe(canvas);
   observer.observe(awards);
   motion.addEventListener("change", layout);
   pause.addEventListener("click", toggleAmbient);
-  document.addEventListener("visibilitychange", resize);
+  document.addEventListener("visibilitychange", resume);
   window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", navigate);
   if (hasScrollEnd) {
@@ -269,7 +279,7 @@ export function mountStory(root) {
     observer.disconnect();
     motion.removeEventListener("change", layout);
     pause.removeEventListener("click", toggleAmbient);
-    document.removeEventListener("visibilitychange", resize);
+    document.removeEventListener("visibilitychange", resume);
     window.removeEventListener("pageshow", restore);
     window.removeEventListener("hashchange", navigate);
     document.removeEventListener("scroll", onScroll);
