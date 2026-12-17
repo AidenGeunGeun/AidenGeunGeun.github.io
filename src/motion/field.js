@@ -97,7 +97,7 @@ export function field(name, width, height, art, awards, copy) {
   const lip = min(height * .066, (awards.top - .14 * height) * .65);
   const span = min(width * .85, height * (portrait ? 1 : 1.7));
 
-  const water = ocean(width, height, art, portrait, copy, unit, center);
+  const water = ocean(width, height, art, portrait, copy, marks.length, center);
   const positions = new Float32Array(marks.length * 5);
 
   return function draw(p, time, stamp, plate) {
@@ -124,7 +124,7 @@ export function field(name, width, height, art, awards, copy) {
     const gather = ease(cue.roll, cue.channels, p);
     const wake = ease(cue.land, cue.decode, p);
     const intensity = 1 - hinge;
-    water.surface(time, gather, bank, wake, sin(PI * roll), intensity, scan, plate.grain);
+    water.surface(time, gather, bank, wake, sin(PI * roll), intensity, scan);
     let index = 0;
     let x, y, angle, scale, light;
 
@@ -142,12 +142,12 @@ export function field(name, width, height, art, awards, copy) {
       const d = u - .5;
       const sign = page ? 1 : -1;
       const shade = sin(9 * u - 4 * v - time);
-      const current = 2 * PI * (letter.x / width + .16 * (letter.y / height - center)) - time * 1.07;
-      const raised = ease(-.35, 1, cos(current)) * (p < cue.roll ? 1 : .35);
-      const letterLight = m.alpha * (1 + .07 * shade + .26 * raised);
-      const letterY = letter.y - unit * (2.1 * raised - .64);
-      const letterAngle = .17 * sin(current);
-      const letterSize = unit * (1 + .25 * raised);
+      const current = 2 * PI * (1.35 * u - .11 * v + time * .144);
+      const raised = ease(.14, 1, cos(current));
+      const letterLight = m.alpha * (.93 + .07 * shade + .42 * raised);
+      const letterY = letter.y - unit * (1.48 * raised - .61) * (1 - 2 * v);
+      const letterAngle = .47 * sin(current);
+      const letterSize = unit * (1 + .35 * raised);
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
       y = letterY + lift * height * .105 * sin(tilt);
