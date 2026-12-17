@@ -256,19 +256,24 @@ export function field(name, width, height, art, awards) {
     }
 
     if (write > 0 && absorb < 1) {
-      const stretch = sin(PI * fly);
-      for (let strand = -1; strand <= 1; strand++) {
-        for (let i = 0; i < 43; i++) {
-          const t = i / 42;
-          const a = (1.65 * t - .76 * fly + strand * .6667) * PI;
-          const dx = mix((.34 - .044 * abs(strand)) * (t - .5),
-            .067 * sin(a) * sin(PI * t) + .124 * (t - .5), stretch);
+      const gather = sin(PI * fly);
+      for (let i = 0; i <= 56; i++) {
+        const u = i / 56;
+        const d = u - .5;
+        const a = (2.1 * u - .46 * fly + .16) * PI;
+        const curl = gather * sin(a);
+        const width = .365 - .133 * gather;
+        const tilt = Math.atan(.33 * gather * cos(a) / width - .1 / .78);
+        for (let row = -2; row <= 2; row++) {
+          const rim = abs(row) === 2;
+          if (!rim && (i + row) % 3 !== 0) continue;
+          const offset = .0057 * row * (1 + .39 * gather);
+          const dx = width * d - offset * sin(tilt);
           const cx = .312 + .145 * fly + dx;
-          const gap = .012 * strand;
-          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .188 * (t - .5), stretch);
-          const light = write * (1 - absorb) * (.85 + .15 * cos(a));
-          stamp(left + w * cx, top + h * cy, mix(1.44, -.58 - .83 * cos(a), stretch),
-            size * (1.02 + .12 * cos(a)), light, i % 5 === 0 ? 0 : 1);
+          const cy = .346 + .335 * fly - .1 * width * d / .78 + .05 * curl + offset * cos(tilt);
+          const light = write * (1 - absorb) * (rim ? .93 : .68) * (1 - .25 * curl);
+          stamp(left + w * cx, top + h * cy, rim ? tilt + PI / 2 : tilt,
+            size * (rim ? .85 : .76), light, rim ? 1 : 2);
         }
       }
     }
