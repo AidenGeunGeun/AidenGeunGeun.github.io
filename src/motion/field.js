@@ -107,7 +107,9 @@ export function field(name, width, height, art, awards) {
     const fan = ease(cue.fan, cue.awards, p);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
     const bow = ease(0, .43, arc);
-    const settle = ease(.42, 1, arc);
+    const join = ease(.41, .69, arc);
+    const settle = ease(.51, .83, arc);
+    const unroll = 1 - ease(.63, 1, arc);
     const release = ease(cue.collect - .06, cue.collect + .1, p);
     const fly = (p - cue.collect) / (cue.land - cue.collect);
     const clear = ease(cue.hinge - .06, cue.hinge + .13, p);
@@ -242,8 +244,11 @@ export function field(name, width, height, art, awards) {
         const ay = height * (.518 + sign * radius * sin(a) - .073 * cos(a));
         move(bow, ax, ay, sign * (a - PI / 2) + 1.57,
           min(span / 74, height / 53) * (1 + .15 * r), .32 + .39 * r + .08 * phase);
-        move(settle, letter.x, letterY, letterAngle, letterSize, letterLight);
-        angle *= 1 - .44 * sin(PI * settle);
+        move(join, width * .5 + span * .92 * d, height * (.48 + .39 * (v - .5) + .073 * sin(2 * PI * d)),
+          .52 * cos(2 * PI * d), min(span / 72, height / 58), .35 + .14 * phase);
+        const bend = (letter.x / width - .5) * PI;
+        move(settle, letter.x, letterY + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
+          letterAngle + unroll * .52 * cos(2 * bend), letterSize, letterLight);
       }
       stamp(x, y, angle, scale, light, m.glyph);
     }
