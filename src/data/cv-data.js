@@ -25,6 +25,7 @@ export const story = {
       { caption: "vs. optimized vLLM · Batch 1", rows: [["Whole-model decoding", speed]] },
       { caption: "vs. dense · 3 models × 3 benchmarks", rows: [["Accuracy retained", accuracy], ["Routed-expert bytes", reads]] },
     ],
+    note: "We pick channels for each token without calibration data.",
     links: { Method: "?cv#research", ...publication },
   },
   systems: {

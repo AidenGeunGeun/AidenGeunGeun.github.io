@@ -66,9 +66,9 @@ small { display: block; color: #adadad; text-transform: uppercase; white-space: 
   width: 44px;
   font-size: 22px;
 }
-.chapter h2 { font-size: min(4.6vw, 8.5svh); margin: .4em 0 .52em; }
+.chapter h2 { font-size: min(4.6vw, 8.5svh); letter-spacing: -.033em; margin: .4em 0 .52em; }
 .chapter p { max-width: 23em; }
-.chapter .note { color: #b9b9b9; font-size: max(16px, .8em); margin-top: .9em; max-width: 26em; }
+.chapter .note { color: #c5c5c5; font-size: max(16px, .8em); margin-top: .9em; text-wrap: balance; max-width: 29em; }
 .chapter .links { margin-top: 1em; }
 .chapter table { width: min(100%, 20em); text-align: left; border-collapse: collapse; letter-spacing: -.022em; }
 .chapter table + table { margin-top: .9em; }
@@ -121,7 +121,7 @@ canvas, .art { display: none; }
 }
 .machines, .documents, .channels { position: absolute; inset: 0; }
 .machines { flex-direction: column; justify-content: space-between; }
-.state { position: absolute; right: 0; top: 50%; transform: translateY(-50%); text-align: left; max-width: 35%; line-height: 1.25; }
+.state { position: absolute; width: max-content; line-height: 1.25; }
 .channels { display: flex; align-items: center; justify-content: center; gap: 2em; bottom: auto; }
 .channels span { display: flex; align-items: center; gap: .6em; }
 .channels span::before { content: ""; height: 1.2em; border-left: 2px solid white; }
@@ -129,8 +129,8 @@ canvas, .art { display: none; }
 .documents, .excerpts { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; text-align: center; }
 .documents { align-content: space-between; }
 .documents span:first-child { grid-column: span 2; }
-.excerpts { position: absolute; width: 100%; top: 44%; transform: translateY(-50%); color: white; font: 400 clamp(14px, 1.5vw, 24px)/1.15 "Helvetica Neue", sans-serif; letter-spacing: -.02em; }
-.excerpts span { max-width: min(85%, 7.5em); text-wrap: balance; }
+.excerpts { position: absolute; width: 100%; top: 44%; transform: translateY(-50%); color: white; font: 400 clamp(14px, 1.5vw, 24px)/1.15 "Helvetica Neue", sans-serif; letter-spacing: -.012em; }
+.excerpts span { max-width: min(95%, 7.5em); text-wrap: balance; }
 .token { position: absolute; transform: translate(-50%, -100%); }
 .token::after {
   content: "";
@@ -150,7 +150,7 @@ canvas, .art { display: none; }
 }
 .motion .chapter {
   position: fixed;
-  top: 30dvh;
+  top: min(30dvh, max(18dvh, 70dvh - 26vw));
   left: 8%;
   width: 43%;
 }
@@ -238,9 +238,9 @@ canvas, .art { display: none; }
   .cv { width: 87%; }
 }
 
-@media (max-height: 670px) and (orientation: portrait) {
+@media (max-height: 780px) and (orientation: portrait) {
   .motion .art { height: 34dvh; }
-  .motion .chapter { top: 48dvh; }
+  .motion .chapter { top: 46dvh; }
   .chapter .note { margin-top: .45em; font-size: 15px; }
   .chapter .links { margin-top: .15em; }
   .chapter table + table { margin-top: .5em; }
@@ -251,16 +251,25 @@ canvas, .art { display: none; }
   .chapter h2 { margin: .35em 0; font-size: min(4.5vw, 9svh); }
   .chapter .links, .contact .links { margin-top: 0; }
   .motion .contact .scroll { right: var(--edge); transform: none; }
-  .motion .chapter { top: 19dvh; }
+  .motion .chapter { top: max(17dvh, 50px); }
   .chapter .note { font-size: 14px; margin-top: .5em; }
   .chapter table + table { margin-top: .5em; }
   .chapter caption { font-size: 13px; }
   .awards small { font-size: 12px; }
   .scroll { bottom: 0; }
 }
+@media (max-height: 580px) and (orientation: portrait), (max-height: 360px) {
+  .chapter table { line-height: 1.23; }
+  .chapter h2 { margin: .24em 0 .3em; }
+  .chapter .links { margin-top: 0; }
+  .chapter .note { margin-top: .35em; }
+}
+@media (max-width: 840px) and (orientation: landscape), (max-width: 360px) {
+  .state { width: 11ch; font-size: 11px; }
+}
 @media (max-width: 760px) and (orientation: landscape), (max-width: 340px) {
-  .channels { gap: 1.25em; }
-  .channels span { max-width: 8.5em; }
+  .channels { gap: .9em; font-size: 11px; }
+  .channels span { gap: .35em; }
 }
 @media (max-width: 920px) and (orientation: landscape) {
   .awards a { grid-template-columns: 1fr 43% auto; gap: .75em; font-size: max(15px, 2.7vw); }

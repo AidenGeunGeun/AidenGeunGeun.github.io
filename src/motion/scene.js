@@ -28,6 +28,7 @@ export function mountStory(root) {
   const atlas = glyphs();
   const art = find(".art");
   const token = find(".token");
+  const state = find(".state");
   const awards = find(".awards");
   const count = chapters.length - 1;
   const hasScrollEnd = "onscrollend" in document;
@@ -40,8 +41,8 @@ export function mountStory(root) {
   const layers = [];
   function reveal(selector, enter, exit) {
     root.querySelectorAll(selector).forEach((node, i) => {
-      const delay = .035 * i;
-      layers.push({ node, enter: enter + delay, exit: exit + delay });
+      const delay = .025 * i;
+      layers.push({ node, enter: enter + delay, exit: exit + delay, label: art.contains(node) });
     });
   }
   reveal(".intro", -1, .015);
@@ -147,13 +148,17 @@ export function mountStory(root) {
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
     token.style.top = `calc(${cursor.y * 100}% - 4px)`;
-    for (const { node, enter, exit } of layers) {
+    const dock = ease(cue.land - .27, cue.land, p);
+    state.style.left = `${56 + 11 * dock}%`;
+    state.style.top = `${50 + 10 * dock}%`;
+    state.style.transform = `translateY(${-50 - 50 * dock}%)`;
+    for (const { node, enter, exit, label } of layers) {
       const incoming = ease(enter, enter + .2, p);
       const outgoing = ease(exit, exit + .16, p);
       const opacity = incoming - outgoing;
       const offset = 1 - incoming - outgoing;
       node.style.opacity = opacity;
-      node.style.translate = `0 ${offset * 15}px`;
+      if (!label) node.style.translate = `0 ${offset * 15}px`;
       node.inert = opacity < .5;
     }
   }

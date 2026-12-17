@@ -172,8 +172,8 @@ export function field(name, width, height, art, awards) {
         const focus = hit * (m.selected ? 1 : -.32) * (1 - flatten);
         const front = sin(PI * hit);
         const cx = .5 + d * .86;
-        const cy = mix(m.top, .2, flatten) + .61 * v + focus * (.15 * v - .068) - .018 * front;
-        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .24, hit);
+        const cy = mix(m.top, .2, flatten) + .59 * v + focus * (.14 * v - .05) - .018 * front;
+        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .38, hit);
         move(taut, left + w * cx, top + h * cy, -.38 * front,
           size * (1 + .53 * focus + .32 * front), contrast + .44 * front);
       }
@@ -211,9 +211,9 @@ export function field(name, width, height, art, awards) {
         const lineY = .11 + .69 * r;
         const dx = .5 + sign * (.08 + .39 * outer + .025 * (r - .5) - .063 * pull);
         // The paragraphs make room as the two excerpts move to one baseline.
-        const above = .11 + .17 * line / (page ? 12 : 6);
-        const below = .58 + .22 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
-        const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .55 + .01 * m.passage;
+        const above = .13 + .12 * line / (page ? 12 : 6);
+        const below = .63 + .17 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
+        const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .58 + .01 * m.passage;
         const dy = mix(lineY, aligned, liftLine) + .065 * outer * (1 - pull);
         const ink = m.ink ? mix((m.heading ? .87 : .48) + .14 * phase, 1, pull) : .015;
         const thickness = min(w / 75, h / 37) * (m.heading ? 1.2 : 1 + .46 * pull);
@@ -260,15 +260,15 @@ export function field(name, width, height, art, awards) {
       for (let strand = -1; strand <= 1; strand++) {
         for (let i = 0; i < 43; i++) {
           const t = i / 42;
-          const a = (1.65 * t - .76 * fly + strand * .6667) * PI;
+          const a = (1.28 * t - .59 * fly + strand * 2 / 3) * PI;
           const dx = mix((.34 - .044 * abs(strand)) * (t - .5),
-            .067 * sin(a) * sin(PI * t) + .124 * (t - .5), stretch);
+            .074 * sin(a) * (.39 + .61 * sin(PI * t)) + .104 * (t - .5), stretch);
           const cx = .312 + .145 * fly + dx;
           const gap = .012 * strand;
-          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .188 * (t - .5), stretch);
+          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .184 * (t - .5), stretch);
           const light = write * (1 - absorb) * (.85 + .15 * cos(a));
-          stamp(left + w * cx, top + h * cy, mix(1.44, -.58 - .83 * cos(a), stretch),
-            size * (1.02 + .12 * cos(a)), light, i % 5 === 0 ? 0 : 1);
+          stamp(left + w * cx, top + h * cy, mix(1.44, -.44 - .88 * cos(a), stretch),
+            size * (.94 + .09 * cos(a)), light, i % 7 === 0 ? 0 : 1);
         }
       }
     }
