@@ -91,6 +91,11 @@ export function mountStory(root) {
     alignAt = Infinity;
   }
 
+  function restore() {
+    // History can override the fragment just after pageshow, before the next frame.
+    route = undefined;
+  }
+
   function stamp(x, y, angle, size, alpha, glyph) {
     const c = Math.cos(angle) * ratio;
     const s = Math.sin(angle) * ratio;
@@ -101,6 +106,11 @@ export function mountStory(root) {
 
   function render(now) {
     frame = requestAnimationFrame(render);
+    if (!route) {
+      y = window.scrollY;
+      route = travel(Math.round(position()));
+      alignAt = position() % 1 ? now + releaseDelay : Infinity;
+    }
     // The browser can clamp scrollY on resize before ResizeObserver runs.
     if (window.scrollY !== y && spacing() === step) {
       y = window.scrollY;
@@ -144,13 +154,7 @@ export function mountStory(root) {
     canvas.height = height * ratio;
     const previous = step;
     step = spacing();
-    if (!route) {
-      y = window.scrollY;
-      route = travel(Math.round(position()));
-      alignAt = position() % 1 ? performance.now() + releaseDelay : Infinity;
-    } else if (previous !== step) {
-      align();
-    }
+    if (route && previous !== step) align();
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect());
     lastProgress = undefined;
     lastFrame = performance.now();
@@ -173,6 +177,7 @@ export function mountStory(root) {
   observer.observe(awards);
   motion.addEventListener("change", layout);
   document.addEventListener("visibilitychange", resize);
+  window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", navigate);
   if (hasScrollEnd) {
     document.addEventListener("scroll", onScroll);
@@ -183,6 +188,7 @@ export function mountStory(root) {
     observer.disconnect();
     motion.removeEventListener("change", layout);
     document.removeEventListener("visibilitychange", resize);
+    window.removeEventListener("pageshow", restore);
     window.removeEventListener("hashchange", navigate);
     document.removeEventListener("scroll", onScroll);
     document.removeEventListener("scrollend", onScrollEnd);
