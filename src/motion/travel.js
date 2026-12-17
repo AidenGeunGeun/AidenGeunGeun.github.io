@@ -6,30 +6,30 @@ const beats = [
   [0, 0, "home"],
   [.98, cue.channels],
   [1.14, cue.channels + .16],
-  [1.74, cue.scan],
-  [2.12, cue.lock - .29],
-  [2.34, cue.lock],
-  [2.58, cue.lock + .2],
-  [2.6, cue.lock + .26, "research"],
-  [2.63, cue.split - .11],
-  [3.2, cue.prefill],
-  [3.49, cue.collect],
-  [3.94, cue.land],
-  [4.33, cue.decode],
-  [4.35, cue.decode + .06, "systems"],
-  [4.38, cue.hinge - .11],
-  [5.1, cue.pages],
-  [5.42, cue.compare],
-  [5.87, cue.match],
-  [5.9, cue.match + .08, "pathtent"],
-  [5.93, cue.fan - .105],
-  [6.64, cue.awards],
-  [6.83, cue.awards + .19],
-  [6.85, (cue.awards + cue.sweep) / 2, "awards"],
-  [6.87, cue.sweep - .095],
-  [8.24, cue.name],
-  [8.53, cue.end - .1],
-  [8.55, cue.end, "contact"],
+  [2.04, cue.scan],
+  [2.42, cue.lock - .29],
+  [2.64, cue.lock],
+  [2.88, cue.lock + .2],
+  [2.9, cue.lock + .26, "research"],
+  [2.93, cue.split - .11],
+  [3.5, cue.prefill],
+  [3.79, cue.collect],
+  [4.24, cue.land],
+  [4.63, cue.decode],
+  [4.65, cue.decode + .06, "systems"],
+  [4.68, cue.hinge - .11],
+  [5.4, cue.pages],
+  [5.72, cue.compare],
+  [6.17, cue.match],
+  [6.2, cue.match + .08, "pathtent"],
+  [6.23, cue.fan - .105],
+  [6.94, cue.awards],
+  [7.13, cue.awards + .19],
+  [7.15, (cue.awards + cue.sweep) / 2, "awards"],
+  [7.17, cue.sweep - .095],
+  [8.54, cue.name],
+  [8.83, cue.name + .17],
+  [8.85, cue.end, "contact"],
 ];
 const rests = beats.filter(([, , id]) => id);
 export const chapters = rests.map(([, , id]) => id);
@@ -56,8 +56,10 @@ export function travel(initial) {
   function aim(next) {
     if (stop === next) return;
     stop = next;
-    const distance = Math.abs(rests[stop][0] - time);
-    speed = distance > 2.6 ? distance / 1.4 : 1;
+    const gap = rests[stop][0] - time;
+    const adjacent = rests[stop - Math.sign(gap)][0];
+    const skipping = (adjacent - time) * Math.sign(gap) > .05;
+    speed = skipping ? Math.max(1, Math.abs(gap) / 1.4) : 1;
   }
 
   // A gesture commits early. Continuing it uses the actual scrollbar scale;
@@ -66,10 +68,16 @@ export function travel(initial) {
     const delta = position - extreme;
     if (Math.abs(delta) >= threshold && Math.sign(delta) !== direction) {
       direction = Math.sign(delta);
-      aim(Math.max(0, Math.min(rests.length - 1, stop + direction)));
+      let next = stop + direction;
+      // A fast jump may put the scrollbar several chapters ahead of the
+      // picture. Turn back from what the visitor sees, not the pending stop.
+      while (rests[next + direction] && (rests[next][0] - time) * direction <= 0) {
+        next += direction;
+      }
+      aim(Math.max(0, Math.min(rests.length - 1, next)));
     }
     if (!direction) {
-      preview = .09 * delta / threshold;
+      preview = .065 * delta / threshold;
       return;
     }
     preview = 0;

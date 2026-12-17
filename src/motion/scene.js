@@ -30,6 +30,7 @@ export function mountStory(root) {
   const token = find(".token");
   const awards = find(".awards");
   const count = chapters.length - 1;
+  const releaseDelay = 240;
   root.style.setProperty("--range", `${count * 100}svh`);
   root.querySelectorAll(":scope > [id]").forEach(node => {
     node.style.setProperty("--stop", `${chapters.indexOf(node.id) * 100}svh`);
@@ -55,17 +56,22 @@ export function mountStory(root) {
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
   let frame, draw, ratio, lastProgress, lastFrame;
-  let route, step, y, lastInput;
+  let route, step, y;
+  let alignAt = Infinity;
   let scrolling = false;
 
+  function spacing() {
+    return (root.offsetHeight - canvas.offsetHeight) / count;
+  }
+
   function position() {
-    return Math.max(0, Math.min(count, window.scrollY / step));
+    return Math.max(0, Math.min(count, y / step));
   }
 
   function align() {
     window.scrollTo(0, route.settle() * step);
     y = window.scrollY;
-    lastInput = undefined;
+    alignAt = Infinity;
   }
 
   function onScroll() {
@@ -80,7 +86,7 @@ export function mountStory(root) {
     if (!route) return;
     y = window.scrollY;
     route.settle(Math.round(position()));
-    lastInput = undefined;
+    alignAt = Infinity;
   }
 
   function stamp(x, y, angle, size, alpha, glyph) {
@@ -93,14 +99,15 @@ export function mountStory(root) {
 
   function render(now) {
     frame = requestAnimationFrame(render);
-    if (window.scrollY !== y) {
+    // The browser can clamp scrollY on resize before ResizeObserver runs.
+    if (window.scrollY !== y && spacing() === step) {
       y = window.scrollY;
-      lastInput = now;
+      alignAt = now + releaseDelay;
       route.scroll(position(), Math.min(.065, 36 / step));
     }
     // Wait for both the native gesture (including momentum or a held thumb)
     // and a gap between notches. Correction is not a new gesture.
-    if (!scrolling && now - lastInput > 240) align();
+    if (!scrolling && now >= alignAt) align();
     const p = route.advance(Math.min(.05, (now - lastFrame) / 1000));
     lastFrame = now;
     if (p === lastProgress && p >= cue.lock && p <= cue.sweep) return;
@@ -129,11 +136,11 @@ export function mountStory(root) {
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     const previous = step;
-    step = (root.offsetHeight - height) / count;
+    step = spacing();
     if (!route) {
       y = window.scrollY;
       route = travel(Math.round(position()));
-      lastInput = performance.now();
+      alignAt = position() % 1 ? performance.now() + releaseDelay : Infinity;
     } else if (previous !== step) {
       align();
     }
@@ -149,16 +156,14 @@ export function mountStory(root) {
       node.removeAttribute("style");
       node.inert = false;
     }
-    if (!motion.matches) route = undefined;
-    resize();
+    route = undefined;
+    cancelAnimationFrame(frame);
   }
 
   layout();
   // React may mount after the browser's initial fragment lookup.
   if (location.hash && !window.scrollY) {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    if (route) route = travel(Math.round(position()));
-    y = window.scrollY;
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
