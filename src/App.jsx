@@ -18,6 +18,21 @@ function Links({ items }) {
   );
 }
 
+function Comparison({ caption, columns, rows, note }) {
+  return (
+    <table>
+      <caption>{caption}</caption>
+      {columns && <thead><tr>{columns.map(text => <th key={text} scope="col">{text}</th>)}</tr></thead>}
+      <tbody>
+        {rows.map(([metric, ...values]) => (
+          <tr key={metric}><th scope="row">{metric}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>
+        ))}
+      </tbody>
+      {note && <tfoot><tr><td colSpan={columns?.length ?? 2}>{note}</td></tr></tfoot>}
+    </table>
+  );
+}
+
 function CV() {
   return (
     <main className="cv" id="contact">
@@ -34,17 +49,7 @@ function CV() {
                 <small>{date}</small>
                 {credit && <p className="credit">{credit}</p>}
                 {detail && <p>{detail}</p>}
-                {results?.map(({ caption, rows, note }) => (
-                  <table key={caption}>
-                    <caption>{caption}</caption>
-                    <tbody>
-                      {rows.map(([metric, value]) => (
-                        <tr key={metric}><th scope="row">{metric}</th><td>{value}</td></tr>
-                      ))}
-                    </tbody>
-                    {note && <tfoot><tr><td colSpan={2}>{note}</td></tr></tfoot>}
-                  </table>
-                ))}
+                {results?.map(result => <Comparison key={result.caption} {...result} />)}
                 {links && <Links items={links} />}
               </li>
             ))}
@@ -65,9 +70,20 @@ function Story() {
       <canvas aria-hidden="true" />
       <div className="art" aria-hidden="true">
         <span className="token">token</span>
+        <div className="channels">
+          <span>Selected · exact</span>
+          <span>Rest · estimated</span>
+        </div>
         <div className="machines"><span>DGX Spark · Prefill</span><span>Mac Studio · Decode</span></div>
-        <span className="state">KV cache + recurrent state</span>
-        <div className="documents"><span>Invention</span><span>Prior art</span></div>
+        <span className="state">KV cache +<br />recurrent state</span>
+        <div className="documents">
+          <span>Safety pin · Example</span>
+          <span>Feature</span><span>US 6,281</span>
+        </div>
+        <div className="excerpts">
+          <span>one continuous wire</span>
+          <span>“one piece of wire”</span>
+        </div>
       </div>
       <section className="intro">
         <h1>Aiden Kim</h1>
@@ -75,16 +91,19 @@ function Story() {
         <a className="scroll" href="#research" aria-label="Scroll to research">↓</a>
       </section>
       {["research", "systems", "pathtent"].map(id => {
-        const { label, title, question, text, note, links } = story[id];
+        const { label, title, question, results, text, note, links } = story[id];
         return (
           <div id={id} key={id} tabIndex={-1}>
             <section className="chapter">
-              <small>{label}</small>
-              <h2>{title}</h2>
+              <div className="heading">
+                <small>{label}</small>
+                <h2>{title}</h2>
+              </div>
               {question && <p className="question">{question}</p>}
               <div className="answer">
-                <p>{text}</p>
-                <p className="note">{note}</p>
+                {results?.map(result => <Comparison key={result.caption} {...result} />)}
+                {text && <p>{text}</p>}
+                {note && <p className="note">{note}</p>}
                 <Links items={links} />
               </div>
             </section>

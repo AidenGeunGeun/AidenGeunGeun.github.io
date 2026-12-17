@@ -38,25 +38,27 @@ export function mountStory(root) {
   });
 
   const layers = [];
-  function reveal(selector, enter, exit, fold = false) {
+  function reveal(selector, enter, exit) {
     root.querySelectorAll(selector).forEach((node, i) => {
-      const delay = (fold ? .085 : .035) * i;
-      layers.push({ node, enter: enter + delay, exit: exit + delay, fold });
+      const delay = .035 * i;
+      layers.push({ node, enter: enter + delay, exit: exit + delay });
     });
   }
   reveal(".intro", -1, .015);
-  reveal("#research small, #research h2", cue.channels - .17, cue.split + .045, true);
+  reveal("#research .heading", cue.channels - .17, cue.split + .05);
   reveal("#research .question", cue.channels - .02, cue.lock - .115);
   reveal("#research .answer > *", cue.lock + .045, cue.split - .11);
   reveal(".token", cue.channels - .03, cue.lock - .07);
-  reveal("#systems small, #systems h2", cue.split + .045, cue.hinge + .11, true);
-  reveal("#systems .question", cue.prefill - .3, cue.land - .16);
+  reveal(".channels", cue.lock, cue.split - .11);
+  reveal("#systems .heading", cue.split + .24, cue.hinge + .045);
+  reveal("#systems .question", cue.prefill - .19, cue.land - .16);
   reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
   reveal(".machines span", cue.prefill - .26, cue.hinge - .16);
-  reveal(".state", cue.land, cue.hinge - .16);
-  reveal("#pathtent small, #pathtent h2", cue.hinge + .11, cue.fan - .105, true);
-  reveal("#pathtent .answer > *", cue.pages - .22, cue.fan - .105);
-  reveal(".documents span", cue.pages - .04, cue.fan - .16);
+  reveal(".state", cue.collect - .14, cue.hinge - .16);
+  reveal("#pathtent .heading", cue.hinge + .235, cue.fan - .105);
+  reveal("#pathtent .answer > *", cue.pages - .1, cue.fan - .105);
+  reveal(".documents", cue.pages - .04, cue.fan - .16);
+  reveal(".excerpts", cue.match - .145, cue.fan - .16);
   reveal(".awards h2, .awards li", cue.awards - .12, cue.sweep - .095);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
@@ -145,14 +147,13 @@ export function mountStory(root) {
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
     token.style.top = `calc(${cursor.y * 100}% - 4px)`;
-    for (const { node, enter, exit, fold } of layers) {
+    for (const { node, enter, exit } of layers) {
       const incoming = ease(enter, enter + .2, p);
-      const outgoing = ease(exit, exit + (fold ? .2 : .16), p);
+      const outgoing = ease(exit, exit + .16, p);
       const opacity = incoming - outgoing;
       const offset = 1 - incoming - outgoing;
       node.style.opacity = opacity;
-      if (fold) node.style.transform = `translateY(${offset * 62}%) scaleY(${opacity})`;
-      else node.style.translate = `0 ${offset * 15}px`;
+      node.style.translate = `0 ${offset * 15}px`;
       node.inert = opacity < .5;
     }
   }

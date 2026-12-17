@@ -13,8 +13,7 @@ const publication = {
 
 const accuracy = "98.1%";
 const reads = "17.8%";
-const throughput = "38.3%";
-const firstToken = "42%";
+const speed = "1.15–1.36×";
 
 export const story = {
   intro: "I like making the same model run faster on the same hardware.",
@@ -22,23 +21,27 @@ export const story = {
     label: "01   Research   /   First author",
     title: "Activation sparsity",
     question: "Which channels does this token need?",
-    text: `${accuracy} of full-model accuracy at ${reads} of the routed-expert bytes read in dense decoding.`,
-    note: "We select channels per token without calibration. Results averaged over three models and three benchmarks.",
+    results: [
+      { caption: "vs. optimized vLLM · Batch 1", rows: [["Whole-model decoding", speed]] },
+      { caption: "vs. dense · 3 models × 3 benchmarks", rows: [["Accuracy retained", accuracy], ["Routed-expert bytes", reads]] },
+    ],
     links: { Method: "?cv#research", ...publication },
   },
   systems: {
     label: "02   Systems   /   Team of four",
     title: "Split inference",
-    question: "The Spark reads the prompt and sends its KV cache and recurrent state to the Mac.",
-    text: `Compared with the Spark alone, output throughput rose ${throughput}, but p95 time to first token rose ${firstToken}.`,
-    note: "I built and benchmarked the KV cache and recurrent state transfer from DGX Spark to Mac Studio.",
+    question: "The Spark reads the prompt. The Mac generates the reply.",
+    results: [
+      { caption: "Spark + Mac vs. one DGX Spark", rows: [["Output throughput", "+38.3%"], ["Time to first token (p95)", "+42.4%"]] },
+    ],
+    note: "I built and benchmarked the state transfer.",
     links: { Benchmark: "?cv#systems" },
   },
   pathtent: {
-    label: "03   Engineering",
+    label: "03   Engineering   /   Pre-launch",
     title: "Pathtent",
     text: "We match an invention’s features to passages in earlier patents.",
-    note: "I lead engineering as co-founder and CTO.",
+    note: "Co-founder and CTO",
     links: { "My role": "?cv#pathtent" },
   },
 };
@@ -59,23 +62,24 @@ export const cv = {
       id: "research",
       title: "Channel Selection for Mixture-of-Experts Decoding Needs No Calibration Data",
       date: "2026",
-      credit: "G. Kim, S. J. Hwang · arXiv preprint",
-      detail: "I led the method, experiments and writing. A ternary sketch ranks channels per token. We compute the top k by sketch score exactly and estimate the rest with a rank-32 map.",
+      credit: "G. Kim, S. J. Hwang · arXiv preprint · First author",
+      detail: "I led the method, experiments and writing. To isolate why Gemma 4 repeated itself, I kept the scoring rule fixed and changed one threshold at a time. Selecting the top k channels per token instead of applying a calibrated threshold stopped the loops. Replacing only the input threshold did not.",
       results: [
         {
-          caption: "Average across three models and three benchmarks",
+          caption: "Our method · Average across three models and three benchmarks",
           rows: [
             ["Accuracy relative to the full model", accuracy],
             ["Routed-expert bytes relative to dense decoding", reads],
           ],
-          note: "Why fix k? With a threshold, the channel count varies by token. The calibrated baseline targeted 18% of dense reads but averaged only 12.9%.",
+          note: "We rank channels with a ternary sketch, compute the top k exactly and estimate the rest with a rank-32 map. No calibration data needed.",
         },
         {
-          caption: "Speed vs. optimized vLLM · Batch 1 · One RTX PRO 6000 Blackwell",
+          caption: "Speed vs. optimized vLLM · Batch 1 · One RTX PRO 6000 Blackwell",
           rows: [
             ["MoE blocks", "1.60–1.90×"],
-            ["Whole-model decoding", "1.15–1.36×"],
+            ["Whole-model decoding", speed],
           ],
+          note: "Whole-model timing excludes prefill and uses 128-token prompts (Table 22).",
         },
       ],
       links: publication,
@@ -85,17 +89,18 @@ export const cv = {
       title: "Split inference across NVIDIA and Apple Silicon",
       date: "Jun – Jul 2026",
       credit: "KAIST MLAI Lab · Team of four",
-      detail: "I built and benchmarked the split in SGLang. After FP8 prefill, a DGX Spark sends the KV cache and GatedDeltaNet recurrent state to a Mac Studio for MXFP8 decoding in MLX.",
+      detail: "I built and benchmarked the split in SGLang. After FP8 prefill, a DGX Spark sends the KV cache and GatedDeltaNet recurrent state to a Mac Studio for MXFP8 decoding in MLX. I made the sender wait for the Mac’s acknowledgment before committing each transfer.",
       results: [
         {
-          caption: "Spark + Mac vs. one DGX Spark",
+          caption: "Qwen3.6-35B-A3B · 8,192 tokens in, 256 out",
+          columns: ["Metric", "Spark", "Spark + Mac"],
           rows: [
-            ["Output throughput", `+${throughput}`],
-            ["Time to first token (p95)", `+${firstToken}`],
-            ["Mean end-to-end latency", "−34.8%"],
-            ["Decode speed per request", "2.1×"],
+            ["Output throughput (tok/s)", "54.37", "75.20"],
+            ["Time to first token (p95, s)", "6.981", "9.944"],
+            ["Mean end-to-end latency (s)", "18.833", "12.282"],
+            ["Mean decode rate per request (tok/s)", "18.03", "37.28"],
           ],
-          note: "Qwen3.6-35B-A3B · 8,192-token prompts · Four concurrent requests",
+          note: "Three cold runs of eight requests each, with at most four requests in flight.",
         },
       ],
     },
@@ -110,8 +115,9 @@ export const cv = {
       id: "pathtent",
       title: "Pathtent",
       date: "2025 – present",
-      credit: "Co-founder and CTO",
-      detail: "I lead engineering from retrieval to review. We search prior art, draft patent specifications and check names and logos against earlier trademarks.",
+      credit: "Co-founder and CTO · Pre-launch",
+      detail: "I lead engineering for patent and trademark search. I built the integration that carries findings from a prior-art consultation into a draft patent specification for review.",
+      links: { "Safety pin example · US 6,281": "https://patents.google.com/patent/US6281A/en" },
     },
     {
       title: "DeepAuto.ai",
@@ -135,7 +141,7 @@ export const cv = {
       title: "NMPC Teacher Distillation and Residual Reinforcement Learning for Low-Altitude Quadrotor Recovery after Rotor Loss",
       date: "2026",
       credit: "I. J. Peñalosa, G. Kim · Equal contribution",
-      detail: "Peñalosa designed the controller. I trained a policy to imitate it with DAgger, then refined the policy with SHAC in a differentiable simulator.",
+      detail: "In simulation, Peñalosa’s controller needed 79 ms per solve on average, but we had 10 ms per step. I trained a policy to imitate it with DAgger, then refined it with SHAC. A full control step with the learned policy took a median of 265 µs on one CPU core.",
       results: [
         {
           caption: "Finals · Recoveries in 1,981 held-out simulations",
@@ -165,8 +171,9 @@ export const cv = {
       title: "Halo",
       date: "Dec 2026",
       credit: "Team lead · Offline GRPO for Mistral Small 4",
-      detail: "We balanced tokens across GPUs and packed independent rollouts into one scoring pass. Each rollout still attends only to its own tokens.",
+      detail: "I packed independent rollouts into a shared decoder pass while keeping each rollout’s attention inside its own sequence.",
       links: {
+        "Packing commit": `${github}/halo/commit/f1d206734b4edaecbbf9d9f42e725ce9c044fb20`,
         "Interactive write-up": "https://halo-training-atlas.lovable.app/",
         Source: `${github}/halo/blob/opt-mistral/competition/SUBMISSION.md`,
       },
