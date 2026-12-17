@@ -2,8 +2,7 @@ const { PI, sin, cos, min, max, abs } = Math;
 const side = 48;
 const active = new Set([3, 10, 14, 21, 28, 34, 43]);
 
-// Native scroll distances in small viewport heights. The same beats drive
-// the field, the caption cues and the resting positions of the deep links.
+// Choreography shared by the field and caption reveals, independent of scroll distance.
 export const cue = {
   roll: .9, channels: 1.52, scan: 1.82, lock: 2.36,
   split: 2.82, prefill: 3.48, collect: 3.8, land: 4.26, decode: 4.73,
