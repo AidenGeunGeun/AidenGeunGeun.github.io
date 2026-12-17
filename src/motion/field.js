@@ -173,25 +173,29 @@ export function field(name, width, height, art, awards) {
 
       if (split > 0 && hinge < 1) {
         const edge = page ? r : 1 - r;
-        const fold = ease(0, .45, split - .12 * u);
-        const peel = ease(.32, .84, split - .16 * u);
-        const curl = sin(PI * peel);
+        const bank = ease(0, 1, split);
+        const orbit = sin(PI * bank);
+        const yaw = 1.12 * orbit;
+        const depth = d * sin(yaw);
+        const zoom = 1 / (1 + .58 * depth);
         const seam = .5 - .1 * d;
         const sx = .5 + .78 * d + sign * (.5 - edge) * .145;
         const sy = seam + sign * (.192 + .16 * edge);
-        const creaseX = .5 + .83 * d - .11 * sign * edge;
-        const creaseY = seam + sign * (.01 + .042 * edge);
         const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
         const decode = page * ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay - .02 * r);
         const pulse = sin(PI * (page ? decode : fill));
         const idle = .24 + .32 * (1 - edge) ** 7 + .07 * phase;
         const output = .76 - .08 * abs(m.group) + .12 * phase;
         const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
-        const px = mix(creaseX, sx, peel) + .055 * sign * curl * sin(PI * edge) - .005 * m.group * decode;
-        const py = mix(creaseY, sy, peel) + sign * (.068 * curl * edge + .032 * pulse * edge);
-        const spine = .16 + .58 * (1 - edge) ** 4 + (m.selected ? .56 : 0);
-        move(fold, left + w * px, top + h * py, .92 + .55 * curl,
-          size * (.85 + .3 * pulse + .18 * curl), mix(spine, intensity, peel) + .36 * pulse + .18 * curl);
+        move(bank, left + w * (sx - .005 * m.group * decode), top + h * (sy + sign * .032 * pulse * edge),
+          .92, size * (.85 + .3 * pulse), intensity + .36 * pulse);
+        const dx = (x - left) / w - .5;
+        const dy = (y - top) / h - .5;
+        x = left + w * (.5 + .075 * orbit + zoom * (dx * cos(yaw) - .62 * orbit * dy + sign * .052 * orbit));
+        y = top + h * (.5 + zoom * (.34 * depth + dy * (1 - .47 * orbit) + .04 * sign * orbit));
+        angle -= .92 * orbit;
+        scale *= zoom * (1 + .12 * orbit);
+        light += orbit * (.19 - .33 * depth + .26 * (1 - edge) ** 3);
       }
 
       if (hinge > 0 && fan < 1) {
