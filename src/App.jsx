@@ -28,12 +28,23 @@ function CV() {
         <section key={heading}>
           <h2>{heading}</h2>
           <ul>
-            {entries.map(({ id, title, date, credit, detail, links }) => (
+            {entries.map(({ id, title, date, credit, detail, results, links }) => (
               <li key={title} id={id} tabIndex={id ? -1 : undefined}>
                 <h3>{title}</h3>
                 <small>{date}</small>
                 {credit && <p className="credit">{credit}</p>}
-                {detail?.map(text => <p key={text}>{text}</p>)}
+                {detail && <p>{detail}</p>}
+                {results?.map(({ caption, rows, note }) => (
+                  <table key={caption}>
+                    <caption>{caption}</caption>
+                    <tbody>
+                      {rows.map(([metric, value]) => (
+                        <tr key={metric}><th scope="row">{metric}</th><td>{value}</td></tr>
+                      ))}
+                    </tbody>
+                    {note && <tfoot><tr><td colSpan={2}>{note}</td></tr></tfoot>}
+                  </table>
+                ))}
                 {links && <Links items={links} />}
               </li>
             ))}
