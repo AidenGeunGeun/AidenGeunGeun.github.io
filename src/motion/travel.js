@@ -8,7 +8,7 @@ const beats = [
   [1.14, cue.channels + .16],
   [2.04, cue.scan],
   [2.64, cue.lock],
-  [3, cue.lock + .28, "research"],
+  [3, cue.lock + .32, "research"],
   [3.03, cue.split - .11],
   [3.96, cue.prefill],
   [4.45, cue.collect],

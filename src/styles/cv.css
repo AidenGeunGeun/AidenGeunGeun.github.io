@@ -67,8 +67,6 @@ small { display: block; color: #adadad; text-transform: uppercase; white-space: 
   font-size: 22px;
 }
 .chapter h2 { font-size: min(4.6vw, 8.5svh); margin: .4em 0 .52em; }
-.motion .chapter :is(small, h2) { overflow: clip; overflow-clip-margin: .08em; }
-.chapter :is(small, h2) span { display: block; }
 .chapter p { max-width: 23em; }
 .chapter .note { color: #b9b9b9; font-size: max(16px, .8em); margin-top: .9em; max-width: 26em; }
 .chapter .links { margin-top: 1em; }

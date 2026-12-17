@@ -106,9 +106,11 @@ export function field(name, width, height, art, awards) {
     const hinge = ease(cue.hinge, cue.pages, p);
     const fan = ease(cue.fan, cue.awards, p);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
-    const bow = ease(0, .44, arc);
+    const bow = ease(0, .43, arc);
+    const settle = ease(.42, 1, arc);
     const release = ease(cue.collect - .06, cue.collect + .1, p);
     const fly = (p - cue.collect) / (cue.land - cue.collect);
+    const clear = ease(cue.hinge - .06, cue.hinge + .13, p);
     const turn = sin(PI * hinge);
     const spread = sin(PI * fan);
     const beam = (time * .2) % 1 * 1.65 - .3;
@@ -149,16 +151,16 @@ export function field(name, width, height, art, awards) {
       // width, the brightness of the lip and the spacing of adjacent marks.
       if (p < cue.channels) {
         const open = ease(.27, cue.roll - .12, p - .12 * u);
-        const theta = (u * 1.42 - .86 * roll + .06) * PI;
+        const theta = (u * 1.15 - .69 * roll + .06) * PI;
         const edge = v - .5;
         const depth = edge * sin(theta);
         const perspective = 1 / (1 - .5 * depth);
-        const bend = (u * 1.13 + .48 * roll) * 2 * PI;
-        const rx = .5 * width + span * (.94 * d + .17 * depth + .055 * sin(bend));
-        const ry = height * (.52 + .143 * sin(bend) + .46 * edge * cos(theta) * perspective);
+        const bend = (u + .48 * roll) * 2 * PI;
+        const rx = .5 * width + span * (.94 * d + .14 * depth + .044 * sin(bend));
+        const ry = height * (.54 + .13 * sin(bend) + .41 * edge * cos(theta) * perspective);
         const rim = ease(.39, .5, abs(edge));
         move(open, rx, ry, -.7 * sin(theta) + .55 * cos(bend),
-          min(span / 68, height / 44) * perspective, .46 + .66 * depth + .34 * rim + .08 * phase);
+          min(span / 77, height / 52) * perspective, .41 + .61 * depth + .37 * rim + .04 * phase);
       }
 
       if (p >= cue.roll && bank < 1) {
@@ -213,42 +215,41 @@ export function field(name, width, height, art, awards) {
         const thickness = min(w / 75, h / 37) * (m.heading ? 1.2 : 1 + .46 * pull);
         move(hinge, left + w * dx, top + h * (dy + .04 * (1 - set)), 1.57 + sign * .16 * (1 - pull),
           thickness, mix(.35 + .1 * phase, ink, set));
-        const spine = .025 + .4 * outer + .035 * sin(PI * r);
-        x = mix(x, width * .5 + span * sign * spine, turn);
-        y = mix(y, height * (.36 + .52 * r - .155 * sin(PI * outer) + .06 * sign * outer), turn);
-        angle -= turn * sign * 1.1;
-        scale *= 1 + turn * (.45 + outer);
-        light += turn * (.19 + .29 * sin(PI * outer));
+        const spine = .034 + .411 * outer + .03 * sin(PI * r);
+        x = mix(x, left + w * (.5 + sign * spine), turn);
+        y = mix(y, top + h * (.265 + .58 * r - .13 * sin(PI * outer) + .055 * sign * outer), turn);
+        angle -= turn * sign * .69;
+        scale *= 1 + turn * .42 * outer;
+        light += turn * (.07 + .2 * sin(PI * outer));
       }
 
       if (fan > 0) {
-        const fold = (u + .22 * r) * PI;
+        const fold = PI * u;
         const rule = page ? awards.bottom + lip : awards.top - lip;
         const rx = awards.left + awards.width * u;
-        const ry = rule + sign * lip * (.33 * r * r + .11 * sin(fold));
-        move(fan, rx, ry, 1.57, awards.width / 112, .055 + .52 * (1 - r) ** 9);
-        x += spread * span * (.14 * sin(fold) - .06);
-        y += spread * height * sign * ((page ? .13 : .055) * sin(fold) - .23 * r);
-        scale *= 1 + .54 * spread;
-        light += spread * (.24 + .25 * r);
+        const ry = rule + sign * lip * .34 * r;
+        move(fan, rx, ry, 1.57, awards.width / 112, .047 + .52 * (1 - r) ** 9);
+        const fx = width / 2 + span * (.79 * d - sign * .085 * (r - .5));
+        const fy = height * (.54 + sign * (.14 + .093 * sin(fold)) + .206 * (r - .5) - d * .16);
+        move(spread, fx, fy, 1.57 + sign * .48 * cos(fold), min(span / 78, height / 54),
+          .19 + .45 * (1 - r) + .08 * phase);
       }
 
       if (arc > 0) {
-        const settle = ease(.34, .69, arc - .31 * u);
-        const radius = .285 + .17 * (r - .5);
-        const a = PI * (.13 + .74 * u + .21 * (arc - .5));
-        const ax = width * .5 - span * (.45 + .1 * (r - .5)) * cos(a);
-        const ay = height * (.5 + sign * radius * sin(a) - .095 * cos(a));
+        const radius = .226 + sign * .175 * (r - .5);
+        const a = PI * (.15 + .7 * u + .13 * (arc - .5));
+        const ax = width * .5 - span * (.46 + .08 * sign * (r - .5)) * cos(a);
+        const ay = height * (.518 + sign * radius * sin(a) - .073 * cos(a));
         move(bow, ax, ay, sign * (a - PI / 2) + 1.57,
-          min(span / 72, height / 51) * (1 + .38 * r), .35 + .43 * r + .14 * phase);
+          min(span / 74, height / 53) * (1 + .15 * r), .32 + .39 * r + .08 * phase);
         move(settle, letter.x, letterY, letterAngle, letterSize, letterLight);
-        light += .4 * sin(PI * settle);
+        angle *= 1 - .44 * sin(PI * settle);
       }
       stamp(x, y, angle, scale, light, m.glyph);
     }
 
     // The state is written by prefill, independently of the channel field.
-    if (p > cue.collect - .13 && hinge < 1) {
+    if (p > cue.collect - .13 && clear < 1) {
       for (let col = 0; col < side; col++) {
         const u = col / (side - 1);
         const d = u - .5;
@@ -262,7 +263,7 @@ export function field(name, width, height, art, awards) {
           if (!rim && col % 4 > 1) continue;
           const offset = row * (.009 + .006 * bow * (1 + cos(4 * PI * d)));
           stamp(left + w * (cx - .85 * offset), top + h * (cy + offset),
-            .78, size * (rim ? 1.14 : .93), write * (rim ? 1 : .77) * (1 - hinge),
+            .78, size * (rim ? 1.14 : .93), write * (rim ? 1 : .77) * (1 - clear),
             rim ? 0 : 1);
         }
       }
