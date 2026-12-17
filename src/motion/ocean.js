@@ -25,30 +25,37 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
   const north = (awards.top + header) * .5;
   const south = (awards.bottom + height) * .5;
 
-  return function surface({ time, crest, channels, machines, documents, part, bow, wake, twist, scan, match }, grain) {
+  return function surface({ time, crest, channels, machines, documents, part, bow, wake, twist,
+    scan, match, receipt, transit, passage }, grain) {
     const diagram = channels + machines + documents;
     const open = 1 - diagram - part;
-    const bottom = channels * bottoms[0] + machines * bottoms[1] + documents * bottoms[2];
+    const bottom = channels * bottoms[0] + machines * bottoms[1] + documents * bottoms[2] + (1 - diagram) * height;
     const quietEnd = bow ? contactBottom : introY + introHeight * .6;
     const quietWidth = bow ? min(width * .5, 262) : introWidth * .5;
 
     function clear(x, y) {
+      if (x < -4 || x > width + 4 || y < header - 13 || y > height + 4) return 0;
       const cx = abs(x - width * .5);
-      const line = smooth(max(introY - introHeight * .73 - y, y - quietEnd) / (height * .069)
-        + max(0, cx - quietWidth) / 118);
-      const cursor = smooth((abs(y - arrow) + cx - 16) / 44);
-      const margin = smooth(max(chapterTop - y, y - bottom) / 68);
-      const bank = portrait ? smooth((chapterTop - y) / 44)
-        : max(smooth((x - left + 58) / 107), margin);
-      const outside = abs((y - top) / h - .5);
-      const px = abs((x - left) / w - .5);
-      const labels = smooth((abs(outside - .49) * h - 13) / 37 + max(0, px - .35) * 6);
-      const gap = smooth((outside - .123) * 18 + max(0, px - .45) * 5);
-      const excerpts = smooth((abs((y - top) / h - .44) - .079) * 14 + max(0, px - .47) * 6);
-      const award = smooth(max(awards.top - y, y - awards.bottom) / 44
+      let room = 0;
+      if (open) {
+        const line = smooth(max(introY - introHeight * .73 - y, y - quietEnd) / (height * .069)
+          + max(0, cx - quietWidth) / 118);
+        room += open * line * smooth((abs(y - arrow) + cx - 16) / 44);
+      }
+      if (part) room += part * smooth(max(awards.top - y, y - awards.bottom) / 44
         + max(0, cx - awards.width * .51) / 62);
-      return smooth((y - header + 13) / 47) * (open * line * cursor + part * award +
-        labels * bank * (channels + machines * gap + documents * excerpts));
+      if (diagram) {
+        const margin = smooth(max(chapterTop - y, y - bottom) / 68);
+        const bank = portrait ? smooth((chapterTop - y) / 44)
+          : max(smooth((x - left + 58) / 107), margin);
+        const outside = abs((y - top) / h - .5);
+        const px = abs((x - left) / w - .5);
+        const labels = smooth((abs(outside - .49) * h - 13) / 37 + max(0, px - .35) * 6);
+        const gap = smooth((outside - .123) * 18 + max(0, px - .45) * 5);
+        const excerpts = smooth((abs((y - top) / h - .44) - .079) * 14 + max(0, px - .47) * 6);
+        room += labels * bank * (channels + machines * gap + documents * excerpts);
+      }
+      return smooth((y - header + 13) / 47) * (room + .79 * passage * (1 - room));
     }
 
     let offset = 0;
@@ -73,22 +80,22 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
         const path = (x - left) / w;
         const reach = smooth((path + .3) / .64);
         const front = 5.15 * (x / width + diagram * reach * (path - x / width)) - crest;
-        const run = smooth((cos(front + .26 * side - .31 * v) - .22) * 1.28);
+        const run = smooth((cos(front + .26 * side - .31 * v) - .37) * 1.59);
         const glint = .5 + .5 * cos(front + .7 * z);
         const swell = .198 + .317 * sheet + .18 * v + .142 * curl
           - (sheet ? 1 : -1) * (.087 * fall + .005 * froth * fall);
         const crestY = center + .09 * v + .056 * curl - .043 * fall;
-        const waveY = height * (swell + .69 * run * (crestY - swell)
+        const waveY = height * (swell + .63 * run * (crestY - swell)
           + twist * (.18 * sin(2 * fold) + .09 * v * cos(fold)));
         const lip = .53 + side * (.37 + .15 * v + .07 * curl - .065 * fall);
         const current = .53 + .32 * v + .123 * curl - .17 * sin(front);
         const channel = lip + (current - lip) * (sheet === 1 ? .94 : .61 * run);
         const ring = path - .457;
-        const ripple = sin(PI * wake) / (1 + 175 * (abs(ring) - .72 * wake) ** 2);
+        const ripple = receipt / (1 + 175 * (abs(ring) - .72 * wake) ** 2);
         const kick = side > 0 ? ripple : 0;
         const wing = .5 + (.5 - path) * .128 + side * (.27 + .083 * v + .072 * curl
           + .073 * (1 - run) - .06 * fall) + .098 * kick;
-        const lines = lip + match * (.58 + .22 * v - lip) * run;
+        const lines = lip + match * (.58 + .16 * v - lip) * run;
         const bankY = .5 + side * (.54 + .085 * v + .087 * curl + .057 * fall);
         const focus = portrait ? 1 : reach;
         const artY = diagram * top + h * ((channel * channels + wing * machines + lines * documents) * focus
@@ -99,12 +106,13 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
         const title = smooth((abs(y - center * height) - nameHalf * .78) / (height * .14)
           + max(0, abs(x / width - .5) - .36) * 8);
         const quiet = smooth((abs(path - .5) - .34) * 4 + (abs((y - top) / h - .5) - .29) * 6);
-        const depth = open * (.123 + .877 * title + .12 * run)
-          + diagram * (.124 + quiet * .97 + machines * .14 + channels * .21 * run) + .72 * part;
+        const depth = open * (.114 + .91 * title + .083 * run) * (portrait ? .86 : 1.16)
+          + diagram * (.134 + quiet + machines * .113 + channels * .29 * run) * (1 - .64 * transit)
+          + .77 * part + .27 * passage;
         const j = start + i;
         X[j] = x;
         Y[j] = y;
-        L[j] = (.056 + .21 * glint + fall * (.51 + 1.75 * glint + .83 * run) + 2 * kick * machines)
+        L[j] = (.056 + .21 * glint + fall * (.51 + 1.75 * glint + .83 * run) + 3.1 * kick * machines)
           * (1 - v ** 4) * depth * (portrait ? .67 : 1);
         F[j] = height * (.001 + .005 * fall * glint + .007 * v ** 2);
       }
@@ -133,14 +141,14 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
       const side = page ? 1 : -1;
       const hit = smooth((scan - .96 * u) * 25);
       const exact = hit * (selected ? 1 : 0);
-      const focus = channels * (.45 + exact - .29 * hit) + .72 * machines
-        + open + .43 * documents + .49 * part;
+      const focus = channels * (.45 + exact - .25 * hit) + .64 * machines * (1 - .67 * transit)
+        + open + .41 * documents + .49 * part + .21 * passage;
       const edge = abs(2 * v - 1);
-      const along = open + machines + documents + part;
+      const along = 1 - channels;
       for (let i = 0; i < 7; i++) {
         const spread = .6 * sin(i * 4.2 + phase * 2.9);
-        const t = current + .21 * spread + .11 * phase + .23 * (i - 3);
-        const capture = smooth((cos(t) + .48) / 1.44);
+        const t = current + .14 * spread + .09 * phase + .18 * (i - 3);
+        const capture = smooth((cos(t) + .18) / 1.11);
         const loose = 1 - capture;
         const drift = -sin(t);
         const row = Math.floor((.41 + .35 * edge + .2 * spread) * rows / 3) * 3 + page * 2;
@@ -155,8 +163,8 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
           + width * .056 * arc * drift * along + unit * spread * .67;
         const py = y + (sy - y) * loose + arc * (channels * h * .16 * drift - open * height * .043)
           + unit * .43 * sin(i * 2 + phase);
-        const attachment = (.81 + .5 * spread) * capture * bright
-          + arc * (.42 + .18 * phase + exact * channels * .47);
+        const attachment = (.83 + .5 * spread) * capture * bright
+          + arc * (.41 + .18 * phase + exact * channels * .47) * (portrait ? 1 - .51 * open : 1);
         const light = .37 * loose + attachment * (portrait ? .62 : .88);
         grain(px, py, scale * along, scale * (channels * 1.31 - .37 * side),
           focus * light * clear(px, py));

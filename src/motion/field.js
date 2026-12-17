@@ -123,13 +123,16 @@ export function field(name, width, height, art, awards, copy) {
     const spread = sin(PI * fan);
     const gather = ease(cue.roll, cue.channels, p);
     const wake = ease(cue.land, cue.decode, p);
+    const receipt = sin(PI * wake);
+    const transit = write * (1 - ease(cue.land, cue.land + .18, p));
     const channels = gather * (1 - bank);
     const machines = bank * (1 - hinge);
     const documents = hinge * (1 - fan);
     const part = fan * (1 - bow);
-    const crest = time * 1.14 - .32;
+    const crest = time * 1.14 - .54;
     const exchange = water({ time, crest, channels, machines, documents, part, bow, wake,
-      twist: sin(PI * roll), scan, match: ease(cue.compare, cue.match, p) }, plate.grain);
+      twist: sin(PI * roll), scan, match: ease(cue.compare, cue.match, p), receipt, transit,
+      passage: spread + sin(PI * bow) + sin(PI * gather) }, plate.grain);
     let index = 0;
     let x, y, angle, scale, light;
 
@@ -151,10 +154,10 @@ export function field(name, width, height, art, awards, copy) {
         roll * (1 - settle));
       const current = 5.15 * path + channels * (2.72 * v - 1.04) - crest;
       const raised = ease(.33, 1, cos(current));
-      const letterLight = m.alpha * (1 + .08 * shade + .39 * raised);
+      const letterLight = m.alpha * (1.09 + .08 * shade + .39 * raised);
       const letterY = letter.y - unit * (3.6 * raised - .74);
       const letterAngle = .28 * sin(current);
-      const letterSize = unit * (1 + .33 * raised);
+      const letterSize = unit * (1.05 + .29 * raised);
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
       y = letterY + lift * height * .105 * sin(tilt);
@@ -196,7 +199,8 @@ export function field(name, width, height, art, awards, copy) {
         const zoom = 1 / (1 + .58 * depth);
         const seam = .5 - .1 * d;
         const sx = .5 + .78 * d + sign * (.5 - edge) * .145;
-        const sy = seam + sign * (.192 + .16 * edge);
+        const ripple = page * receipt * ease(.19, 0, abs(Math.hypot(sx - .457, .16 * edge) - wake * .72));
+        const sy = seam + sign * (.192 + .16 * edge) + .038 * ripple + .009 * raised * (1 - transit);
         const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
         const decode = page * ease(cue.land + .045, cue.decode - .315, p - m.decodeDelay);
         const pulse = sin(PI * (page ? decode : fill));
@@ -205,7 +209,7 @@ export function field(name, width, height, art, awards, copy) {
         const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
         const weave = line % 2 ? .34 : 1;
         move(bank, left + w * sx, top + h * (sy + sign * .012 * pulse * edge),
-          1.45, size * (.84 + .19 * pulse), weave * (intensity + .45 * pulse));
+          1.45, size * (.84 + .19 * pulse + .62 * ripple), weave * (intensity + .45 * pulse));
         const dx = (x - left) / w - .5;
         const dy = (y - top) / h - .5;
         x = left + w * (.5 + .075 * orbit + zoom * (dx * cos(yaw) - .62 * orbit * dy + sign * .052 * orbit));
@@ -213,8 +217,7 @@ export function field(name, width, height, art, awards, copy) {
         angle += .49 * orbit;
         scale *= zoom * (1 - .12 * orbit);
         light += orbit * ((m.selected ? .38 : .02) - .18 * depth + .34 * (1 - edge) ** 5);
-        light += bank * weave * (.19 * raised + page * .7 * sin(PI * wake)
-          * ease(.19, 0, abs(Math.hypot(sx - .457, .18 * edge) - wake * .72)));
+        light += bank * weave * (.19 * raised + .7 * ripple - .12 * transit);
       }
 
       if (hinge > 0 && fan < 1) {
@@ -228,7 +231,7 @@ export function field(name, width, height, art, awards, copy) {
         const above = .13 + .12 * line / (page ? 12 : 6);
         const below = .63 + .17 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
         const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .58 + .01 * m.passage;
-        const dy = mix(lineY, aligned, liftLine) + .065 * outer * (1 - pull);
+        const dy = mix(lineY, aligned, liftLine) + .065 * outer * (1 - pull) - .013 * raised * pull;
         const ink = m.ink ? mix((m.heading ? .87 : .48) + .14 * phase, 1, pull) : .015;
         const thickness = min(w / 75, h / 37) * (m.heading ? 1.2 : 1 + .46 * pull);
         move(hinge, left + w * dx, top + h * (dy + .04 * (1 - set)), 1.57 + sign * .16 * (1 - pull),
@@ -245,12 +248,12 @@ export function field(name, width, height, art, awards, copy) {
         const fold = PI * u;
         const rule = page ? awards.bottom + lip : awards.top - lip;
         const rx = awards.left + awards.width * u;
-        const ry = rule + sign * lip * .34 * r;
+        const ry = rule + sign * lip * (.34 * r + .13 * sin(5.15 * u - crest) + .1 * raised);
         move(fan, rx, ry, 1.57, awards.width / 112, .047 + .52 * (1 - r) ** 9);
         const fx = width / 2 + span * (.79 * d - sign * .085 * (r - .5));
         const fy = height * (.54 + sign * (.14 + .093 * sin(fold)) + .206 * (r - .5) - d * .16);
         move(spread, fx, fy, 1.57 + sign * .48 * cos(fold), min(span / 78, height / 54),
-          .19 + .45 * (1 - r) + .08 * phase);
+          .33 + .52 * (1 - r) + .08 * phase);
       }
 
       if (arc > 0) {
@@ -259,7 +262,7 @@ export function field(name, width, height, art, awards, copy) {
         const ax = width * .5 - span * (.46 + .08 * sign * (r - .5)) * cos(a);
         const ay = height * (.518 + sign * radius * sin(a) - .073 * cos(a));
         move(bow, ax, ay, sign * (a - PI / 2) + 1.57,
-          min(span / 74, height / 53) * (1 + .15 * r), .32 + .39 * r + .08 * phase);
+          min(span / 69, height / 53) * (1 + .15 * r), .43 + .39 * r + .08 * phase);
         move(join, width * .5 + span * .92 * d, height * (.48 + .39 * (v - .5) + .073 * sin(2 * PI * d)),
           .52 * cos(2 * PI * d), min(span / 72, height / 58), .35 + .14 * phase);
         const bend = (letter.x / width - .5) * PI;

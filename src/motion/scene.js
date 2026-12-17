@@ -106,7 +106,6 @@ export function mountStory(root) {
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
   let frame, draw, ratio, lastProgress, lastFrame, plate;
   let time = 0;
-  let paused = false;
   let route, step, y, correction;
   let alignAt = Infinity;
   let scrolling = false;
@@ -151,8 +150,9 @@ export function mountStory(root) {
   }
 
   function toggleAmbient() {
-    paused = pause.classList.toggle("paused");
+    const paused = pause.classList.toggle("paused");
     pause.setAttribute("aria-label", `${paused ? "Resume" : "Pause"} ambient motion`);
+    lastFrame = performance.now();
   }
 
   function stamp(x, y, angle, size, alpha, glyph) {
@@ -188,7 +188,7 @@ export function mountStory(root) {
     const dt = Math.max(0, Math.min(.05, (now - lastFrame) / 1000));
     const p = route.advance(dt);
     lastFrame = now;
-    if (!paused) time += dt;
+    if (!pause.classList.contains("paused")) time += dt;
     else if (p === lastProgress) return;
     plate.begin();
     const cursor = draw(p, time, stamp, plate);
@@ -225,14 +225,14 @@ export function mountStory(root) {
     const range = document.createRange();
     range.selectNodeContents(find(".intro p"));
     const intro = range.getBoundingClientRect();
-    const chapters = [...root.querySelectorAll(".chapter")];
+    const text = [...root.querySelectorAll(".chapter")];
     const contact = find(".contact .links");
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
       header: pause.parentElement.offsetHeight,
       introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
       introHeight: intro.height, introWidth: intro.width,
-      chapterTop: chapters[0].offsetTop,
-      bottoms: chapters.map(chapter => chapter.offsetTop + chapter.offsetHeight),
+      chapterTop: text[0].offsetTop,
+      bottoms: text.map(chapter => chapter.offsetTop + chapter.offsetHeight),
       contactBottom: find(".contact").offsetTop + contact.offsetTop + contact.offsetHeight,
       arrow: find(".intro .scroll").offsetTop + find(".intro").offsetTop + 22,
     });
