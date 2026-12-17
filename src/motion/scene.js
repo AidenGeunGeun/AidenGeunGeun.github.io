@@ -1,4 +1,5 @@
 import { cue, ease, field, sampleName } from "./field.js";
+import { chapters, travel } from "./travel.js";
 
 function glyphs() {
   const atlas = document.createElement("canvas");
@@ -28,11 +29,11 @@ export function mountStory(root) {
   const art = find(".art");
   const token = find(".token");
   const awards = find(".awards");
-  root.style.setProperty("--range", `${cue.end * 100}svh`);
-  const stops = { research: cue.lock + .26, systems: cue.decode + .06, pathtent: cue.match + .08 };
-  for (const [id, position] of Object.entries(stops)) {
-    find(`#${id}`).style.setProperty("--stop", `${position * 100}svh`);
-  }
+  const count = chapters.length - 1;
+  root.style.setProperty("--range", `${count * 100}svh`);
+  root.querySelectorAll(":scope > [id]").forEach(node => {
+    node.style.setProperty("--stop", `${chapters.indexOf(node.id) * 100}svh`);
+  });
 
   const layers = [];
   function reveal(selector, enter, exit) {
@@ -53,7 +54,34 @@ export function mountStory(root) {
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
-  let frame, draw, ratio, range, lastProgress;
+  let frame, draw, ratio, lastProgress, lastFrame;
+  let route, step, y, lastInput;
+  let scrolling = false;
+
+  function position() {
+    return Math.max(0, Math.min(count, window.scrollY / step));
+  }
+
+  function align() {
+    window.scrollTo(0, route.settle() * step);
+    y = window.scrollY;
+    lastInput = undefined;
+  }
+
+  function onScroll() {
+    scrolling = true;
+  }
+
+  function onScrollEnd() {
+    scrolling = false;
+  }
+
+  function navigate() {
+    if (!route) return;
+    y = window.scrollY;
+    route.settle(Math.round(position()));
+    lastInput = undefined;
+  }
 
   function stamp(x, y, angle, size, alpha, glyph) {
     const c = Math.cos(angle) * ratio;
@@ -65,7 +93,16 @@ export function mountStory(root) {
 
   function render(now) {
     frame = requestAnimationFrame(render);
-    const p = cue.end * window.scrollY / range;
+    if (window.scrollY !== y) {
+      y = window.scrollY;
+      lastInput = now;
+      route.scroll(position(), Math.min(.065, 36 / step));
+    }
+    // Wait for both the native gesture (including momentum or a held thumb)
+    // and a gap between notches. Correction is not a new gesture.
+    if (!scrolling && now - lastInput > 240) align();
+    const p = route.advance(Math.min(.05, (now - lastFrame) / 1000));
+    lastFrame = now;
     if (p === lastProgress && p >= cue.lock && p <= cue.sweep) return;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -91,10 +128,19 @@ export function mountStory(root) {
     ratio = Math.min(2, devicePixelRatio);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
-    range = root.offsetHeight - height;
+    const previous = step;
+    step = (root.offsetHeight - height) / count;
+    if (!route) {
+      y = window.scrollY;
+      route = travel(Math.round(position()));
+      lastInput = performance.now();
+    } else if (previous !== step) {
+      align();
+    }
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect());
     lastProgress = undefined;
-    render(performance.now());
+    lastFrame = performance.now();
+    render(lastFrame);
   }
 
   function layout() {
@@ -103,6 +149,7 @@ export function mountStory(root) {
       node.removeAttribute("style");
       node.inert = false;
     }
+    if (!motion.matches) route = undefined;
     resize();
   }
 
@@ -110,16 +157,26 @@ export function mountStory(root) {
   // React may mount after the browser's initial fragment lookup.
   if (location.hash && !window.scrollY) {
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (route) route = travel(Math.round(position()));
+    y = window.scrollY;
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   observer.observe(awards);
   motion.addEventListener("change", layout);
   document.addEventListener("visibilitychange", resize);
+  window.addEventListener("hashchange", navigate);
+  if ("onscrollend" in document) {
+    document.addEventListener("scroll", onScroll);
+    document.addEventListener("scrollend", onScrollEnd);
+  }
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
     motion.removeEventListener("change", layout);
     document.removeEventListener("visibilitychange", resize);
+    window.removeEventListener("hashchange", navigate);
+    document.removeEventListener("scroll", onScroll);
+    document.removeEventListener("scrollend", onScrollEnd);
   };
 }
