@@ -19,6 +19,7 @@ function glyphs() {
 export function mountStory(root) {
   const find = selector => root.querySelector(selector);
   const canvas = find("canvas");
+  const pause = document.querySelector(".ambient");
   const ctx = canvas.getContext("2d");
   ctx.resetTransform();
   const name = sampleName(path => {
@@ -65,6 +66,7 @@ export function mountStory(root) {
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
   let frame, draw, ratio, lastProgress, lastFrame;
+  let time = 0;
   let route, step, y, correction;
   let alignAt = Infinity;
   let scrolling = false;
@@ -108,6 +110,11 @@ export function mountStory(root) {
     route = undefined;
   }
 
+  function toggleAmbient() {
+    const paused = pause.classList.toggle("paused");
+    pause.setAttribute("aria-label", `${paused ? "Resume" : "Pause"} ambient motion`);
+  }
+
   function stamp(x, y, angle, size, alpha, glyph) {
     const c = Math.cos(angle) * ratio;
     const s = Math.sin(angle) * ratio;
@@ -138,12 +145,14 @@ export function mountStory(root) {
     // Wait for both the native gesture (including momentum or a held thumb)
     // and a gap between notches. Correction is not a new gesture.
     if (!scrolling && now >= alignAt) align();
-    const p = route.advance(Math.min(.05, (now - lastFrame) / 1000));
+    const dt = Math.max(0, Math.min(.05, (now - lastFrame) / 1000));
+    const p = route.advance(dt);
     lastFrame = now;
-    if (p === lastProgress && p >= cue.lock && p <= cue.sweep) return;
+    if (!pause.classList.contains("paused")) time += dt;
+    else if (p === lastProgress) return;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cursor = draw(p, now * .00085, stamp);
+    const cursor = draw(p, time, stamp);
     if (p === lastProgress) return;
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
@@ -194,6 +203,7 @@ export function mountStory(root) {
   observer.observe(canvas);
   observer.observe(awards);
   motion.addEventListener("change", layout);
+  pause.addEventListener("click", toggleAmbient);
   document.addEventListener("visibilitychange", resize);
   window.addEventListener("pageshow", restore);
   window.addEventListener("hashchange", navigate);
@@ -205,6 +215,7 @@ export function mountStory(root) {
     cancelAnimationFrame(frame);
     observer.disconnect();
     motion.removeEventListener("change", layout);
+    pause.removeEventListener("click", toggleAmbient);
     document.removeEventListener("visibilitychange", resize);
     window.removeEventListener("pageshow", restore);
     window.removeEventListener("hashchange", navigate);
