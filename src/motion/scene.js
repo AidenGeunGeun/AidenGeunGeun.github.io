@@ -161,10 +161,6 @@ export function mountStory(root) {
   }
 
   layout();
-  // React may mount after the browser's initial fragment lookup.
-  if (location.hash && !window.scrollY) {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   observer.observe(awards);
