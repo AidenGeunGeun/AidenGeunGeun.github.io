@@ -68,7 +68,7 @@ export const cv = {
             ["Accuracy relative to the full model", accuracy],
             ["Routed-expert bytes relative to dense decoding", reads],
           ],
-          note: "Why fix k? Prox’s calibrated threshold targeted 18% of dense reads but averaged only 12.9% on the benchmarks.",
+          note: "Why fix k? With a threshold, the channel count varies by token. The calibrated baseline targeted 18% of dense reads but averaged only 12.9%.",
         },
         {
           caption: "Speed vs. optimized vLLM · Batch 1 · One RTX PRO 6000 Blackwell",
