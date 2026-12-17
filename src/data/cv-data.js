@@ -64,7 +64,7 @@ export const cv = {
       title: "Channel Selection for Mixture-of-Experts Decoding Needs No Calibration Data",
       date: "2026",
       credit: "G. Kim, S. J. Hwang · arXiv preprint · First author",
-      detail: "I led the method, experiments and writing. To isolate why Gemma 4 repeated itself, I kept the scoring rule fixed and changed one threshold at a time. Selecting the top k channels per token instead of applying a calibrated threshold stopped the loops. Replacing only the input threshold did not.",
+      detail: "I led the method, experiments and writing. When Gemma 4 fell into repetition loops with a calibrated baseline, I held its scoring rule fixed and changed one threshold at a time. Picking the top k channels per token avoided the collapse. Picking the top k inputs instead did not.",
       results: [
         {
           caption: "Our method · Average across three models and three benchmarks",

@@ -260,12 +260,12 @@ export function field(name, width, height, art, awards) {
       for (let strand = -1; strand <= 1; strand++) {
         for (let i = 0; i < 43; i++) {
           const t = i / 42;
-          const a = (1.28 * t - .59 * fly + strand * 2 / 3) * PI;
+          const a = (1.22 * (t - .5) - .44 * (fly - .5) + strand * 2 / 3) * PI;
           const dx = mix((.34 - .044 * abs(strand)) * (t - .5),
-            .074 * sin(a) * (.39 + .61 * sin(PI * t)) + .104 * (t - .5), stretch);
+            .082 * sin(a) * (.22 + .78 * sin(PI * t)) + .12 * (t - .5), stretch);
           const cx = .312 + .145 * fly + dx;
           const gap = .012 * strand;
-          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .184 * (t - .5), stretch);
+          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .187 * (t - .5), stretch);
           const light = write * (1 - absorb) * (.85 + .15 * cos(a));
           stamp(left + w * cx, top + h * cy, mix(1.44, -.44 - .88 * cos(a), stretch),
             size * (.94 + .09 * cos(a)), light, i % 7 === 0 ? 0 : 1);

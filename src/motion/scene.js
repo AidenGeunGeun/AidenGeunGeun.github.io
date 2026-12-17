@@ -54,12 +54,12 @@ export function mountStory(root) {
   reveal("#systems .heading", cue.split + .24, cue.hinge + .045);
   reveal("#systems .question", cue.prefill - .19, cue.land - .16);
   reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
-  reveal(".machines span", cue.prefill - .26, cue.hinge - .16);
+  reveal(".machines span", cue.prefill - .19, cue.hinge - .16);
   reveal(".state", cue.collect - .14, cue.hinge - .16);
   reveal("#pathtent .heading", cue.hinge + .235, cue.fan - .105);
   reveal("#pathtent .answer > *", cue.pages - .1, cue.fan - .105);
   reveal(".documents", cue.pages - .04, cue.fan - .16);
-  reveal(".excerpts", cue.match - .145, cue.fan - .16);
+  reveal(".excerpts", cue.match - .125, cue.fan - .16);
   reveal(".awards h2, .awards li", cue.awards - .12, cue.sweep - .095);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)

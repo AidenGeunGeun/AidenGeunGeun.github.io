@@ -122,7 +122,7 @@ canvas, .art { display: none; }
 .machines, .documents, .channels { position: absolute; inset: 0; }
 .machines { flex-direction: column; justify-content: space-between; }
 .state { position: absolute; width: max-content; line-height: 1.25; }
-.channels { display: flex; align-items: center; justify-content: center; gap: 2em; bottom: auto; }
+.channels { display: flex; align-items: center; justify-content: center; gap: 2em; bottom: auto; line-height: 1.16; }
 .channels span { display: flex; align-items: center; gap: .6em; }
 .channels span::before { content: ""; height: 1.2em; border-left: 2px solid white; }
 .channels span + span::before { border-color: #888; border-left-style: dotted; }
@@ -150,7 +150,7 @@ canvas, .art { display: none; }
 }
 .motion .chapter {
   position: fixed;
-  top: min(30dvh, max(18dvh, 70dvh - 26vw));
+  top: clamp(18dvh, 70dvh - 26vw, 30dvh);
   left: 8%;
   width: 43%;
 }
@@ -258,13 +258,15 @@ canvas, .art { display: none; }
   .awards small { font-size: 12px; }
   .scroll { bottom: 0; }
 }
-@media (max-height: 580px) and (orientation: portrait), (max-height: 360px) {
+@media (max-height: 620px) and (orientation: portrait), (max-height: 360px) {
+  .token { line-height: 1; font-size: 11px; }
+  .token::after { margin-top: .14em; }
   .chapter table { line-height: 1.23; }
   .chapter h2 { margin: .24em 0 .3em; }
   .chapter .links { margin-top: 0; }
   .chapter .note { margin-top: .35em; }
 }
-@media (max-width: 840px) and (orientation: landscape), (max-width: 360px) {
+@media (max-width: 840px) and (orientation: landscape), (max-width: 375px) {
   .state { width: 11ch; font-size: 11px; }
 }
 @media (max-width: 760px) and (orientation: landscape), (max-width: 340px) {
