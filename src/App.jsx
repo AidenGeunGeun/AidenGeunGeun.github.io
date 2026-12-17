@@ -68,8 +68,8 @@ function Story() {
         return (
           <div id={id} key={id} tabIndex={-1}>
             <section className="chapter">
-              <small>{label}</small>
-              <h2>{title}</h2>
+              <small><span>{label}</span></small>
+              <h2><span>{title}</span></h2>
               {question && <p className="question">{question}</p>}
               <div className="answer">
                 <p>{text}</p>

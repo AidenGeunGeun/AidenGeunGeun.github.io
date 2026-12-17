@@ -83,8 +83,7 @@ export function field(name, width, height, art, awards) {
       marks.push({
         letter, u, v, line, page, heading, passage, ink, phase, selected: active.has(col),
         top: .26 + wave(u),
-        group: col % 6 - 2.5,
-        decodeDelay: .32 * Math.floor(col / 6) / 7,
+        decodeDelay: .29 * u + .05 * line / 23,
         glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
         alpha: 1 - (1 - (.35 + .61 * letter.coverage)) ** (1 / copies),
       });
@@ -100,7 +99,10 @@ export function field(name, width, height, art, awards) {
     const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
     const roll = ease(.24, cue.channels, p);
     const scan = ease(cue.scan, cue.lock, p);
-    const split = (p - cue.split + .1) / (cue.prefill - cue.split + .1);
+    const bank = ease(cue.split - .1, cue.prefill, p);
+    const orbit = sin(PI * bank);
+    const yaw = 1.12 * orbit;
+    const flatten = ease(cue.split - .05, cue.split + .31, p);
     const hinge = ease(cue.hinge, cue.pages, p);
     const fan = ease(cue.fan, cue.awards, p);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
@@ -159,43 +161,40 @@ export function field(name, width, height, art, awards) {
           min(span / 68, height / 44) * perspective, .46 + .66 * depth + .34 * rim + .08 * phase);
       }
 
-      if (p >= cue.roll && split < 1) {
+      if (p >= cue.roll && bank < 1) {
         const taut = ease(cue.roll, cue.channels - .18, p - .18 * (1 - u));
         const hit = ease(0, .13, scan - .8 * u - .07 * v);
-        const focus = hit * (m.selected ? 1 : -.32);
+        const focus = hit * (m.selected ? 1 : -.32) * (1 - flatten);
         const front = sin(PI * hit);
         const cx = .5 + d * (.75 + .15 * hit);
-        const cy = m.top + .61 * v + focus * (.15 * v - .068) - .018 * front;
+        const cy = mix(m.top, .2, flatten) + .61 * v + focus * (.15 * v - .068) - .018 * front;
         const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .13, hit);
         move(taut, left + w * cx, top + h * cy, -.38 * front,
           size * (1 + .53 * focus + .32 * front), contrast + .44 * front);
       }
 
-      if (split > 0 && hinge < 1) {
+      if (bank > 0 && hinge < 1) {
         const edge = page ? r : 1 - r;
-        const bank = ease(0, 1, split);
-        const orbit = sin(PI * bank);
-        const yaw = 1.12 * orbit;
         const depth = d * sin(yaw);
         const zoom = 1 / (1 + .58 * depth);
         const seam = .5 - .1 * d;
         const sx = .5 + .78 * d + sign * (.5 - edge) * .145;
         const sy = seam + sign * (.192 + .16 * edge);
         const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
-        const decode = page * ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay - .02 * r);
+        const decode = page * ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay);
         const pulse = sin(PI * (page ? decode : fill));
         const idle = .24 + .32 * (1 - edge) ** 7 + .07 * phase;
-        const output = .76 - .08 * abs(m.group) + .12 * phase;
+        const output = .72 - .28 * edge + .08 * phase;
         const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
-        move(bank, left + w * (sx - .005 * m.group * decode), top + h * (sy + sign * .032 * pulse * edge),
-          .92, size * (.85 + .3 * pulse), intensity + .36 * pulse);
+        move(bank, left + w * sx, top + h * (sy + sign * .012 * pulse * edge),
+          .92, size * (.85 + .3 * pulse), intensity + .45 * pulse);
         const dx = (x - left) / w - .5;
         const dy = (y - top) / h - .5;
         x = left + w * (.5 + .075 * orbit + zoom * (dx * cos(yaw) - .62 * orbit * dy + sign * .052 * orbit));
         y = top + h * (.5 + zoom * (.34 * depth + dy * (1 - .47 * orbit) + .04 * sign * orbit));
-        angle -= .92 * orbit;
-        scale *= zoom * (1 + .12 * orbit);
-        light += orbit * (.19 - .33 * depth + .26 * (1 - edge) ** 3);
+        angle += .49 * orbit;
+        scale *= zoom * (1 - .12 * orbit);
+        light += orbit * ((m.selected ? .38 : .02) - .18 * depth + .34 * (1 - edge) ** 5);
       }
 
       if (hinge > 0 && fan < 1) {

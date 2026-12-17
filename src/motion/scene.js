@@ -38,22 +38,23 @@ export function mountStory(root) {
   });
 
   const layers = [];
-  function reveal(selector, enter, exit) {
+  function reveal(selector, enter, exit, slide = false) {
     root.querySelectorAll(selector).forEach((node, i) => {
-      layers.push({ node, enter: enter + .035 * i, exit: exit + .018 * i });
+      layers.push({ node, enter: enter + .035 * i, exit: exit + .035 * i, slide });
     });
   }
   reveal(".intro", -1, .015);
-  reveal("#research small, #research h2", cue.channels - .14, cue.split - .1);
-  reveal("#research .question", cue.channels - .04, cue.lock - .13);
+  reveal("#research small span, #research h2 span", cue.channels - .14, cue.split + .09, true);
+  reveal("#research .question", cue.channels - .04, cue.lock - .16);
   reveal("#research .answer > *", cue.lock, cue.split - .11);
   reveal(".token", cue.channels - .03, cue.lock - .07);
-  reveal("#systems small, #systems h2", cue.prefill - .35, cue.hinge - .11);
-  reveal("#systems .question", cue.prefill - .26, cue.land - .15);
+  reveal("#systems small span, #systems h2 span", cue.split + .09, cue.hinge + .11, true);
+  reveal("#systems .question", cue.prefill - .3, cue.land - .16);
   reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
   reveal(".machines span", cue.prefill - .26, cue.hinge - .16);
   reveal(".state", cue.land, cue.hinge - .16);
-  reveal("#pathtent .chapter > *", cue.pages - .14, cue.fan - .105);
+  reveal("#pathtent small span, #pathtent h2 span", cue.hinge + .11, cue.fan - .105, true);
+  reveal("#pathtent .answer > *", cue.pages - .22, cue.fan - .105);
   reveal(".documents span", cue.pages - .04, cue.fan - .16);
   reveal(".awards h2, .awards li", cue.awards - .12, cue.sweep - .095);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
@@ -143,12 +144,12 @@ export function mountStory(root) {
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
     token.style.top = `calc(${cursor.y * 100}% - 4px)`;
-    for (const { node, enter, exit } of layers) {
+    for (const { node, enter, exit, slide } of layers) {
       const incoming = ease(enter, enter + .2, p);
-      const outgoing = ease(exit, exit + .16, p);
+      const outgoing = ease(exit, exit + (slide ? .2 : .16), p);
       const opacity = incoming - outgoing;
-      node.style.opacity = opacity;
-      node.style.translate = `0 ${(1 - incoming - outgoing) * 15}px`;
+      node.style.opacity = slide ? Math.min(1, opacity * 2.5) : opacity;
+      node.style.translate = `0 ${(1 - incoming - outgoing) * (slide ? 128 : 15)}${slide ? "%" : "px"}`;
       node.inert = opacity < .5;
     }
   }
