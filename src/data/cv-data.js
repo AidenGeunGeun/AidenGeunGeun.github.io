@@ -33,7 +33,7 @@ export const story = {
     title: "Split inference",
     question: "The Spark reads the prompt. The Mac generates the reply.",
     results: [
-      { caption: "Spark + Mac vs. one DGX Spark", rows: [["Output throughput", "+38.3%"], ["Time to first token (p95)", "+42.4%"]] },
+      { caption: "Spark + Mac vs. one DGX Spark", rows: [["Output throughput", "+38.3%"], ["First token (p95)", "42.4% longer"]] },
     ],
     note: "I built and benchmarked the state transfer.",
     links: { Benchmark: "?cv#systems" },
