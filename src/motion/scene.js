@@ -48,8 +48,8 @@ export function mountStory(root) {
   reveal("#research .question", cue.channels - .04, cue.lock - .13);
   reveal("#research .answer > *", cue.lock, cue.split - .11);
   reveal(".token", cue.channels - .03, cue.lock - .07);
-  reveal("#systems small, #systems h2", cue.prefill - .22, cue.hinge - .11);
-  reveal("#systems .question", cue.prefill - .13, cue.land - .15);
+  reveal("#systems small, #systems h2", cue.prefill - .35, cue.hinge - .11);
+  reveal("#systems .question", cue.prefill - .26, cue.land - .15);
   reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
   reveal(".machines span", cue.prefill - .26, cue.hinge - .16);
   reveal(".state", cue.land, cue.hinge - .16);

@@ -83,6 +83,7 @@ export function field(name, width, height, art, awards) {
       marks.push({
         letter, u, v, line, page, heading, passage, ink, phase, selected: active.has(col),
         top: .26 + wave(u),
+        group: col % 6 - 2.5,
         decodeDelay: .32 * Math.floor(col / 6) / 7,
         glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
         alpha: 1 - (1 - (.35 + .61 * letter.coverage)) ** (1 / copies),
@@ -99,7 +100,7 @@ export function field(name, width, height, art, awards) {
     const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
     const roll = ease(.24, cue.channels, p);
     const scan = ease(cue.scan, cue.lock, p);
-    const split = (p - cue.split) / (cue.prefill - cue.split);
+    const split = (p - cue.split + .1) / (cue.prefill - cue.split + .1);
     const hinge = ease(cue.hinge, cue.pages, p);
     const fan = ease(cue.fan, cue.awards, p);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
@@ -181,17 +182,16 @@ export function field(name, width, height, art, awards) {
         const creaseX = .5 + .83 * d - .11 * sign * edge;
         const creaseY = seam + sign * (.01 + .042 * edge);
         const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
-        const decode = ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay - .02 * r);
+        const decode = page * ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay - .02 * r);
         const pulse = sin(PI * (page ? decode : fill));
-        const idle = .19 + .24 * (1 - edge) ** 7 + .07 * phase;
-        const output = .56 + .16 * cos(16 * PI * u) + .13 * phase;
+        const idle = .24 + .32 * (1 - edge) ** 7 + .07 * phase;
+        const output = .76 - .08 * abs(m.group) + .12 * phase;
         const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
-        const ridge = page ? .024 * decode * sin(PI * r) * cos(16 * PI * u) : 0;
-        const px = mix(creaseX, sx, peel) + .055 * sign * curl * sin(PI * edge);
-        const py = mix(creaseY, sy, peel) + sign * (.068 * curl * edge + .022 * pulse * edge + ridge);
-        const spine = .13 + .43 * (1 - edge) ** 4 + (m.selected ? .45 : 0);
+        const px = mix(creaseX, sx, peel) + .055 * sign * curl * sin(PI * edge) - .005 * m.group * decode;
+        const py = mix(creaseY, sy, peel) + sign * (.068 * curl * edge + .032 * pulse * edge);
+        const spine = .16 + .58 * (1 - edge) ** 4 + (m.selected ? .56 : 0);
         move(fold, left + w * px, top + h * py, .92 + .55 * curl,
-          size * (.83 + .3 * pulse), mix(spine, intensity, peel) + .36 * pulse);
+          size * (.85 + .3 * pulse + .18 * curl), mix(spine, intensity, peel) + .36 * pulse + .18 * curl);
       }
 
       if (hinge > 0 && fan < 1) {
@@ -250,16 +250,17 @@ export function field(name, width, height, art, awards) {
         const u = col / (side - 1);
         const d = u - .5;
         const write = ease(cue.collect - .13, cue.collect + .025, p - .085 * u);
-        const t = ease(0, .78, fly - .22 * u);
-        const cx = .4275 + .145 * t + .59 * d;
-        const cy = .348 + .304 * t - .1 * .59 / .78 * d;
+        const t = ease(0, .825, fly - .175 * u);
+        const bow = sin(PI * t);
+        const cx = .4275 + .145 * t + .65 * d;
+        const cy = .326 + .348 * t - .1 * .65 / .78 * d;
         for (let row = -2; row <= 2; row++) {
           const rim = abs(row) === 2;
-          if (!rim && (col + 2 * row) % 7 === 0) continue;
-          const offset = row * (.008 + .003 * cos(3 * PI * d));
-          stamp(left + w * (cx - .8 * offset), top + h * (cy + offset),
-            .58, size * (rim ? .97 : .78), write * (rim ? 1 : .76) * (1 - hinge),
-            rim ? 0 : (col + row + 3) % 3);
+          if (!rim && col % 4 > 1) continue;
+          const offset = row * (.009 + .006 * bow * (1 + cos(4 * PI * d)));
+          stamp(left + w * (cx - .85 * offset), top + h * (cy + offset),
+            .78, size * (rim ? 1.14 : .93), write * (rim ? 1 : .77) * (1 - hinge),
+            rim ? 0 : 1);
         }
       }
     }

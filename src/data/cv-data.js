@@ -27,7 +27,7 @@ export const story = {
   systems: {
     label: "02   Systems   /   Team of four",
     title: "Split inference",
-    question: "What moves from Spark to Mac?",
+    question: "The Spark reads the prompt and sends its KV cache and recurrent state to the Mac.",
     text: tradeoff,
     note: "I built and benchmarked the handoff of KV cache and recurrent state from DGX Spark to Mac Studio.",
     links: { Benchmark: "?cv#systems" },
