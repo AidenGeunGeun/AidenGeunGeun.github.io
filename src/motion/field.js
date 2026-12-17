@@ -83,7 +83,7 @@ export function field(name, width, height, art, awards) {
       marks.push({
         letter, u, v, line, page, heading, passage, ink, phase, selected: active.has(col),
         top: .26 + wave(u),
-        decodeDelay: .29 * u + .05 * line / 23,
+        decodeDelay: .282 * Math.hypot(u - .35, .9 * line / 23),
         glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
         alpha: 1 - (1 - (.35 + .61 * letter.coverage)) ** (1 / copies),
       });
@@ -111,8 +111,9 @@ export function field(name, width, height, art, awards) {
     const settle = ease(.51, .83, arc);
     const unroll = 1 - ease(.63, 1, arc);
     const release = ease(cue.collect - .06, cue.collect + .1, p);
-    const fly = (p - cue.collect) / (cue.land - cue.collect);
-    const clear = ease(cue.hinge - .06, cue.hinge + .13, p);
+    const fly = ease(cue.collect, cue.land, p);
+    const write = ease(cue.collect - .15, cue.collect, p);
+    const absorb = ease(cue.land + .07, cue.decode - .06, p);
     const turn = sin(PI * hinge);
     const spread = sin(PI * fan);
     const beam = (time * .2) % 1 * 1.65 - .3;
@@ -167,12 +168,12 @@ export function field(name, width, height, art, awards) {
 
       if (p >= cue.roll && bank < 1) {
         const taut = ease(cue.roll, cue.channels - .18, p - .18 * (1 - u));
-        const hit = ease(0, .13, scan - .8 * u - .07 * v);
+        const hit = ease(-.025, .04, scan - .96 * u);
         const focus = hit * (m.selected ? 1 : -.32) * (1 - flatten);
         const front = sin(PI * hit);
-        const cx = .5 + d * (.75 + .15 * hit);
+        const cx = .5 + d * .86;
         const cy = mix(m.top, .2, flatten) + .61 * v + focus * (.15 * v - .068) - .018 * front;
-        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .13, hit);
+        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .24, hit);
         move(taut, left + w * cx, top + h * cy, -.38 * front,
           size * (1 + .53 * focus + .32 * front), contrast + .44 * front);
       }
@@ -185,13 +186,14 @@ export function field(name, width, height, art, awards) {
         const sx = .5 + .78 * d + sign * (.5 - edge) * .145;
         const sy = seam + sign * (.192 + .16 * edge);
         const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
-        const decode = page * ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay);
+        const decode = page * ease(cue.land + .045, cue.decode - .315, p - m.decodeDelay);
         const pulse = sin(PI * (page ? decode : fill));
         const idle = .24 + .32 * (1 - edge) ** 7 + .07 * phase;
         const output = .72 - .28 * edge + .08 * phase;
         const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
+        const weave = line % 2 ? .34 : 1;
         move(bank, left + w * sx, top + h * (sy + sign * .012 * pulse * edge),
-          .92, size * (.85 + .3 * pulse), intensity + .45 * pulse);
+          1.45, size * (.84 + .19 * pulse), weave * (intensity + .45 * pulse));
         const dx = (x - left) / w - .5;
         const dy = (y - top) / h - .5;
         x = left + w * (.5 + .075 * orbit + zoom * (dx * cos(yaw) - .62 * orbit * dy + sign * .052 * orbit));
@@ -209,9 +211,9 @@ export function field(name, width, height, art, awards) {
         const lineY = .11 + .69 * r;
         const dx = .5 + sign * (.08 + .39 * outer + .025 * (r - .5) - .063 * pull);
         // The paragraphs make room as the two excerpts move to one baseline.
-        const above = .11 + .22 * line / (page ? 12 : 6);
-        const below = .57 + .23 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
-        const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .425 + .037 * m.passage;
+        const above = .11 + .17 * line / (page ? 12 : 6);
+        const below = .58 + .22 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
+        const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .55 + .01 * m.passage;
         const dy = mix(lineY, aligned, liftLine) + .065 * outer * (1 - pull);
         const ink = m.ink ? mix((m.heading ? .87 : .48) + .14 * phase, 1, pull) : .015;
         const thickness = min(w / 75, h / 37) * (m.heading ? 1.2 : 1 + .46 * pull);
@@ -253,27 +255,23 @@ export function field(name, width, height, art, awards) {
       stamp(x, y, angle, scale, light, m.glyph);
     }
 
-    // The state is written by prefill, independently of the channel field.
-    if (p > cue.collect - .13 && clear < 1) {
-      for (let col = 0; col < side; col++) {
-        const u = col / (side - 1);
-        const d = u - .5;
-        const write = ease(cue.collect - .13, cue.collect + .025, p - .085 * u);
-        const t = ease(0, .825, fly - .175 * u);
-        const bow = sin(PI * t);
-        const cx = .4275 + .145 * t + .65 * d;
-        // Leave one glyph's clearance from the sloping lip, including the rotated ink.
-        const cy = .34 + .32 * t - .1 * .65 / .78 * d;
-        for (let row = -2; row <= 2; row++) {
-          const rim = abs(row) === 2;
-          if (!rim && col % 4 > 1) continue;
-          const offset = row * (.009 + .006 * bow * (1 + cos(4 * PI * d)));
-          stamp(left + w * (cx - .85 * offset), top + h * (cy + offset),
-            .78, size * (rim ? 1.14 : .93), write * (rim ? 1 : .77) * (1 - clear),
-            rim ? 0 : 1);
+    if (write > 0 && absorb < 1) {
+      const stretch = sin(PI * fly);
+      for (let strand = -1; strand <= 1; strand++) {
+        for (let i = 0; i < 43; i++) {
+          const t = i / 42;
+          const a = (1.65 * t - .76 * fly + strand * .6667) * PI;
+          const dx = mix((.34 - .044 * abs(strand)) * (t - .5),
+            .067 * sin(a) * sin(PI * t) + .124 * (t - .5), stretch);
+          const cx = .312 + .145 * fly + dx;
+          const gap = .012 * strand;
+          const cy = .346 + .335 * fly - .1 * dx / .78 + mix(gap, .188 * (t - .5), stretch);
+          const light = write * (1 - absorb) * (.85 + .15 * cos(a));
+          stamp(left + w * cx, top + h * cy, mix(1.44, -.58 - .83 * cos(a), stretch),
+            size * (1.02 + .12 * cos(a)), light, i % 5 === 0 ? 0 : 1);
         }
       }
     }
-    return { x: .125 + .75 * scan, y: .132 + .25 * wave(scan) };
+    return { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
   };
 }
