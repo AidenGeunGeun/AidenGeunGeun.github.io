@@ -97,7 +97,7 @@ export function field(name, width, height, art, awards, copy) {
   const lip = min(height * .066, (awards.top - .14 * height) * .65);
   const span = min(width * .85, height * (portrait ? 1 : 1.7));
 
-  const water = ocean(width, height, art, portrait, copy, unit, center);
+  const water = ocean(width, height, art, portrait, copy, awards, unit, center);
   const positions = new Float32Array(marks.length * 5);
 
   return function draw(p, time, stamp, plate) {
@@ -123,8 +123,13 @@ export function field(name, width, height, art, awards, copy) {
     const spread = sin(PI * fan);
     const gather = ease(cue.roll, cue.channels, p);
     const wake = ease(cue.land, cue.decode, p);
-    const intensity = 1 - hinge;
-    water.surface(time, gather, bank, wake, sin(PI * roll), intensity, scan, plate.grain);
+    const channels = gather * (1 - bank);
+    const machines = bank * (1 - hinge);
+    const documents = hinge * (1 - fan);
+    const part = fan * (1 - bow);
+    const crest = time * 1.14 - .32;
+    const exchange = water({ time, crest, channels, machines, documents, part, bow, wake,
+      twist: sin(PI * roll), scan, match: ease(cue.compare, cue.match, p) }, plate.grain);
     let index = 0;
     let x, y, angle, scale, light;
 
@@ -142,12 +147,14 @@ export function field(name, width, height, art, awards, copy) {
       const d = u - .5;
       const sign = page ? 1 : -1;
       const shade = sin(9 * u - 4 * v - time);
-      const current = 2 * PI * (letter.x / width + .16 * (letter.y / height - center)) - time * 1.07;
-      const raised = ease(-.35, 1, cos(current)) * (p < cue.roll ? 1 : .35);
-      const letterLight = m.alpha * (1 + .07 * shade + .26 * raised);
-      const letterY = letter.y - unit * (2.1 * raised - .64);
-      const letterAngle = .17 * sin(current);
-      const letterSize = unit * (1 + .25 * raised);
+      const path = mix(letter.x / width + .18 * (letter.y / height - center), u + .17 * (v - .5),
+        roll * (1 - settle));
+      const current = 5.15 * path + channels * (2.72 * v - 1.04) - crest;
+      const raised = ease(.33, 1, cos(current));
+      const letterLight = m.alpha * (1 + .08 * shade + .39 * raised);
+      const letterY = letter.y - unit * (3.6 * raised - .74);
+      const letterAngle = .28 * sin(current);
+      const letterSize = unit * (1 + .33 * raised);
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
       y = letterY + lift * height * .105 * sin(tilt);
@@ -165,10 +172,10 @@ export function field(name, width, height, art, awards, copy) {
         const perspective = 1 / (1 - .5 * depth);
         const bend = (u + .48 * roll) * 2 * PI;
         const rx = .5 * width + span * (.94 * d + .14 * depth + .044 * sin(bend));
-        const ry = height * (.54 + .13 * sin(bend) + .41 * edge * cos(theta) * perspective);
+        const ry = height * (.54 + .13 * sin(bend) + .41 * edge * cos(theta) * perspective - .041 * raised);
         const rim = ease(.39, .5, abs(edge));
         move(open, rx, ry, -.7 * sin(theta) + .55 * cos(bend),
-          min(span / 77, height / 52) * perspective, .41 + .61 * depth + .37 * rim + .04 * phase);
+          min(span / 77, height / 52) * perspective, .38 + .61 * depth + .37 * rim + .04 * phase + .3 * raised);
       }
 
       if (p >= cue.roll && bank < 1) {
@@ -178,10 +185,9 @@ export function field(name, width, height, art, awards, copy) {
         const front = sin(PI * hit);
         const cx = .5 + d * .86;
         const cy = mix(m.top, .2, flatten) + .59 * v + focus * (.14 * v - .05) - .018 * front;
-        const crest = ease(.5, 1, cos(2 * PI * (.38 * u + .73 * v) - time * 1.07));
         const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? .94 : .38 + .09 * shade, hit);
-        move(taut, left + w * cx, top + h * cy, -.38 * front,
-          size * (1 + (.49 + .36 * crest) * focus + .32 * front), contrast + .44 * front);
+        move(taut, left + w * cx, top + h * (cy + .024 * raised * focus), -.38 * front,
+          size * (1 + (.41 + .64 * raised) * focus + .32 * front), contrast + .44 * front + .18 * raised);
       }
 
       if (bank > 0 && hinge < 1) {
@@ -207,8 +213,8 @@ export function field(name, width, height, art, awards, copy) {
         angle += .49 * orbit;
         scale *= zoom * (1 - .12 * orbit);
         light += orbit * ((m.selected ? .38 : .02) - .18 * depth + .34 * (1 - edge) ** 5);
-        light += bank * weave * (.075 + .15 * shade + page * .55 * sin(PI * wake)
-          * ease(.2, 0, abs(abs(u - .46) - wake * .95)));
+        light += bank * weave * (.19 * raised + page * .7 * sin(PI * wake)
+          * ease(.19, 0, abs(Math.hypot(sx - .457, .18 * edge) - wake * .72)));
       }
 
       if (hinge > 0 && fan < 1) {
@@ -232,7 +238,7 @@ export function field(name, width, height, art, awards, copy) {
         y = mix(y, top + h * (.265 + .58 * r - .13 * sin(PI * outer) + .055 * sign * outer), turn);
         angle -= turn * sign * .69;
         scale *= 1 + turn * .42 * outer;
-        light += turn * (.07 + .2 * sin(PI * outer));
+        light += turn * (.07 + .2 * sin(PI * outer)) + documents * (m.ink ? .27 * raised : 0);
       }
 
       if (fan > 0) {
@@ -260,7 +266,7 @@ export function field(name, width, height, art, awards, copy) {
         move(settle, letter.x, letterY + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
           letterAngle + unroll * .52 * cos(2 * bend), letterSize, letterLight);
       }
-      if (intensity) water.exchange(m, x, y, light, plate.grain);
+      exchange(m, x, y, light, current);
       positions[index++] = x;
       positions[index++] = y;
       positions[index++] = angle;

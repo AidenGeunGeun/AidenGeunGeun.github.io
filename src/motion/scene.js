@@ -225,12 +225,15 @@ export function mountStory(root) {
     const range = document.createRange();
     range.selectNodeContents(find(".intro p"));
     const intro = range.getBoundingClientRect();
-    const chapter = find("#research .chapter");
+    const chapters = [...root.querySelectorAll(".chapter")];
+    const contact = find(".contact .links");
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
       header: pause.parentElement.offsetHeight,
       introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
       introHeight: intro.height, introWidth: intro.width,
-      chapterTop: chapter.offsetTop, chapterBottom: chapter.offsetTop + chapter.offsetHeight,
+      chapterTop: chapters[0].offsetTop,
+      bottoms: chapters.map(chapter => chapter.offsetTop + chapter.offsetHeight),
+      contactBottom: find(".contact").offsetTop + contact.offsetTop + contact.offsetHeight,
       arrow: find(".intro .scroll").offsetTop + find(".intro").offsetTop + 22,
     });
     lastProgress = undefined;
