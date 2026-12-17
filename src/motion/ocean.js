@@ -40,8 +40,11 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
       if (open) {
         const line = smooth(max(introY - introHeight * .73 - y, y - quietEnd) / (height * .069)
           + max(0, cx - quietWidth) / 118);
-        const arrowX = bow ? abs(x - copy.contactX) : cx;
-        room += open * line * smooth((abs(y - arrow) + arrowX - 16) / 44);
+        const dy = abs(y - arrow);
+        const distance = bow && abs(copy.contactX - width / 2) > 1
+          ? max(abs(x - copy.contactX), dy) - 26
+          : cx + dy - 16;
+        room += open * line * smooth(distance / 44);
       }
       if (part) room += part * smooth(max(awards.top - y, y - awards.bottom) / 44
         + max(0, cx - awards.width * .51) / 62);
