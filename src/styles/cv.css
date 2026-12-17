@@ -85,6 +85,7 @@ canvas, .art { display: none; }
   font-size: min(2.7vw, 5.2svh);
   letter-spacing: -.03em;
   white-space: normal;
+  text-wrap: balance;
 }
 .awards small { font-size: max(13px, .48em); letter-spacing: 0; text-transform: none; white-space: normal; text-wrap: balance; }
 .awards span { font-size: .7em; }
@@ -235,4 +236,8 @@ canvas, .art { display: none; }
   .chapter .note { font-size: 14px; margin-top: .5em; }
   .awards small { font-size: 12px; }
   .scroll { bottom: 0; }
+}
+@media (max-width: 920px) and (orientation: landscape) {
+  .awards a { grid-template-columns: 1fr 43% auto; gap: .75em; font-size: max(15px, 2.7vw); }
+  .awards small { text-align: right; }
 }

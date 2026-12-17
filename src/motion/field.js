@@ -257,7 +257,8 @@ export function field(name, width, height, art, awards) {
         const t = ease(0, .825, fly - .175 * u);
         const bow = sin(PI * t);
         const cx = .4275 + .145 * t + .65 * d;
-        const cy = .326 + .348 * t - .1 * .65 / .78 * d;
+        // Leave one glyph's clearance from the sloping lip, including the rotated ink.
+        const cy = .34 + .32 * t - .1 * .65 / .78 * d;
         for (let row = -2; row <= 2; row++) {
           const rim = abs(row) === 2;
           if (!rim && col % 4 > 1) continue;
