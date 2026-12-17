@@ -1,3 +1,5 @@
+import { ocean } from "./ocean.js";
+
 const { PI, sin, cos, min, max, abs } = Math;
 const side = 48;
 const active = new Set([3, 10, 14, 21, 28, 34, 43]);
@@ -48,7 +50,7 @@ export function sampleName(inside) {
   return marks;
 }
 
-export function field(name, width, height, art, awards) {
+export function field(name, width, height, art, awards, copy) {
   const portrait = art.left < width / 2;
   const unit = portrait ? min(width / 83, height / 109) : min(width / 161, height / 74);
   const center = portrait ? min(.46, .62 - 22.5 * unit / height) : .48;
@@ -95,7 +97,10 @@ export function field(name, width, height, art, awards) {
   const lip = min(height * .066, (awards.top - .14 * height) * .65);
   const span = min(width * .85, height * (portrait ? 1 : 1.7));
 
-  return function draw(p, time, stamp) {
+  const water = ocean(width, height, art, portrait, copy, unit, center);
+  const positions = new Float32Array(marks.length * 5);
+
+  return function draw(p, time, stamp, plate) {
     const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
     const roll = ease(.24, cue.channels, p);
     const scan = ease(cue.scan, cue.lock, p);
@@ -116,7 +121,11 @@ export function field(name, width, height, art, awards) {
     const absorb = ease(cue.land + .07, cue.decode - .06, p);
     const turn = sin(PI * hinge);
     const spread = sin(PI * fan);
-    const beam = (time * .2) % 1 * 1.65 - .3;
+    const gather = ease(cue.roll, cue.channels, p);
+    const wake = ease(cue.land, cue.decode, p);
+    const intensity = 1 - hinge;
+    water.surface(time, gather, bank, wake, sin(PI * roll), intensity, scan, plate.grain);
+    let index = 0;
     let x, y, angle, scale, light;
 
     function move(t, tx, ty, turn, radius, brightness) {
@@ -133,16 +142,12 @@ export function field(name, width, height, art, awards) {
       const d = u - .5;
       const sign = page ? 1 : -1;
       const shade = sin(9 * u - 4 * v - time);
-      const relief = ease(.17, 0, abs(letter.x / width + .21 * (letter.y / height - center) - beam));
-      const raised = relief * (p < cue.roll ? 1 : .35);
-      const letterLight = m.alpha * (.93 + .07 * shade + .38 * raised);
-      const letterY = letter.y - unit * .52 * raised;
-      const letterAngle = .11 * raised;
+      const current = 2 * PI * (letter.x / width + .16 * (letter.y / height - center)) - time * 1.07;
+      const raised = ease(-.35, 1, cos(current)) * (p < cue.roll ? 1 : .35);
+      const letterLight = m.alpha * (1 + .07 * shade + .26 * raised);
+      const letterY = letter.y - unit * (2.1 * raised - .64);
+      const letterAngle = .17 * sin(current);
       const letterSize = unit * (1 + .25 * raised);
-      if (p <= .05 || p >= cue.name) {
-        stamp(letter.x, letterY, letterAngle, letterSize, letterLight, m.glyph);
-        continue;
-      }
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
       y = letterY + lift * height * .105 * sin(tilt);
@@ -173,9 +178,10 @@ export function field(name, width, height, art, awards) {
         const front = sin(PI * hit);
         const cx = .5 + d * .86;
         const cy = mix(m.top, .2, flatten) + .59 * v + focus * (.14 * v - .05) - .018 * front;
-        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .38, hit);
+        const crest = ease(.5, 1, cos(2 * PI * (.38 * u + .73 * v) - time * 1.07));
+        const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? .94 : .38 + .09 * shade, hit);
         move(taut, left + w * cx, top + h * cy, -.38 * front,
-          size * (1 + .53 * focus + .32 * front), contrast + .44 * front);
+          size * (1 + (.49 + .36 * crest) * focus + .32 * front), contrast + .44 * front);
       }
 
       if (bank > 0 && hinge < 1) {
@@ -201,6 +207,8 @@ export function field(name, width, height, art, awards) {
         angle += .49 * orbit;
         scale *= zoom * (1 - .12 * orbit);
         light += orbit * ((m.selected ? .38 : .02) - .18 * depth + .34 * (1 - edge) ** 5);
+        light += bank * weave * (.075 + .15 * shade + page * .55 * sin(PI * wake)
+          * ease(.2, 0, abs(abs(u - .46) - wake * .95)));
       }
 
       if (hinge > 0 && fan < 1) {
@@ -252,7 +260,17 @@ export function field(name, width, height, art, awards) {
         move(settle, letter.x, letterY + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
           letterAngle + unroll * .52 * cos(2 * bend), letterSize, letterLight);
       }
-      stamp(x, y, angle, scale, light, m.glyph);
+      if (intensity) water.exchange(m, x, y, light, plate.grain);
+      positions[index++] = x;
+      positions[index++] = y;
+      positions[index++] = angle;
+      positions[index++] = scale;
+      positions[index++] = light;
+    }
+    plate.paint();
+    index = 0;
+    for (const m of marks) {
+      stamp(positions[index++], positions[index++], positions[index++], positions[index++], positions[index++], m.glyph);
     }
 
     if (write > 0 && absorb < 1) {

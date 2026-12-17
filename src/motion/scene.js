@@ -16,6 +16,45 @@ function glyphs() {
   return atlas;
 }
 
+// Blend subpixel grains into one white alpha plate instead of issuing a
+// separate canvas operation for each. A short trail follows the local slope.
+function grains(ctx, ratio) {
+  const { width, height } = ctx.canvas;
+  const plate = ctx.createImageData(width, height);
+  const pixels = new Uint32Array(plate.data.buffer);
+  const bytes = plate.data;
+  const stride = width * 4;
+
+  function dot(x, y, light) {
+    if (x < 0 || x >= width - 1 || y < 0 || y >= height - 1) return;
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const i = iy * stride + 4 * ix + 3;
+    const dx = x - ix;
+    const dy = y - iy;
+    bytes[i] += light * (1 - dx) * (1 - dy);
+    bytes[i + 4] += light * dx * (1 - dy);
+    bytes[i + stride] += light * (1 - dx) * dy;
+    bytes[i + stride + 4] += light * dx * dy;
+  }
+
+  function grain(x, y, dx, dy, light) {
+    x *= ratio;
+    y *= ratio;
+    if (light < .012) return;
+    const ink = light * 178 * ratio;
+    dot(x, y, ink);
+    dot(x + dx * ratio, y + dy * ratio, ink * .75);
+    if (ratio > 1) dot(x + dx * .5, y + dy * .5, ink * (ratio - 1));
+  }
+
+  return {
+    grain,
+    begin() { pixels.fill(0x00ffffff); },
+    paint() { ctx.putImageData(plate, 0, 0); },
+  };
+}
+
 export function mountStory(root) {
   const find = selector => root.querySelector(selector);
   const canvas = find("canvas");
@@ -65,8 +104,9 @@ export function mountStory(root) {
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
-  let frame, draw, ratio, lastProgress, lastFrame;
+  let frame, draw, ratio, lastProgress, lastFrame, plate;
   let time = 0;
+  let paused = false;
   let route, step, y, correction;
   let alignAt = Infinity;
   let scrolling = false;
@@ -111,7 +151,7 @@ export function mountStory(root) {
   }
 
   function toggleAmbient() {
-    const paused = pause.classList.toggle("paused");
+    paused = pause.classList.toggle("paused");
     pause.setAttribute("aria-label", `${paused ? "Resume" : "Pause"} ambient motion`);
   }
 
@@ -148,11 +188,10 @@ export function mountStory(root) {
     const dt = Math.max(0, Math.min(.05, (now - lastFrame) / 1000));
     const p = route.advance(dt);
     lastFrame = now;
-    if (!pause.classList.contains("paused")) time += dt;
+    if (!paused) time += dt;
     else if (p === lastProgress) return;
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cursor = draw(p, time, stamp);
+    plate.begin();
+    const cursor = draw(p, time, stamp, plate);
     if (p === lastProgress) return;
     lastProgress = p;
     token.style.left = `${cursor.x * 100}%`;
@@ -179,10 +218,21 @@ export function mountStory(root) {
     ratio = Math.min(2, devicePixelRatio);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
+    plate = grains(ctx, ratio);
     const previous = step;
     step = spacing();
     if (route && previous !== step) align();
-    draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect());
+    const range = document.createRange();
+    range.selectNodeContents(find(".intro p"));
+    const intro = range.getBoundingClientRect();
+    const chapter = find("#research .chapter");
+    draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
+      header: pause.parentElement.offsetHeight,
+      introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
+      introHeight: intro.height, introWidth: intro.width,
+      chapterTop: chapter.offsetTop, chapterBottom: chapter.offsetTop + chapter.offsetHeight,
+      arrow: find(".intro .scroll").offsetTop + find(".intro").offsetTop + 22,
+    });
     lastProgress = undefined;
     lastFrame = performance.now();
     render(lastFrame);
