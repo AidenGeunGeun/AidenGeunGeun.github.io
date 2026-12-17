@@ -70,8 +70,12 @@ export function mountStory(root) {
   }
 
   function align() {
-    if (!hasScrollEnd) correction = { from: y, until: performance.now() + 100 };
-    window.scrollTo(0, route.settle() * step);
+    const target = route.destination * step;
+    // Older browsers let a held thumb undo scrollTo on the next frame.
+    // Keep that gesture's origin until the correction sticks.
+    if (!hasScrollEnd && y !== target) correction = { from: y, until: performance.now() + 100 };
+    else route.settle();
+    window.scrollTo(0, target);
     y = window.scrollY;
     alignAt = Infinity;
   }
@@ -109,18 +113,19 @@ export function mountStory(root) {
     if (!route) {
       y = window.scrollY;
       route = travel(Math.round(position()));
+      correction = undefined;
       alignAt = position() % 1 ? now + releaseDelay : Infinity;
     }
-    // The browser can clamp scrollY on resize before ResizeObserver runs.
-    if (window.scrollY !== y && spacing() === step) {
-      y = window.scrollY;
-      alignAt = now + releaseDelay;
-      // Without scrollend a held thumb can immediately restore its previous
-      // offset. Retry after release instead of interpreting that as a notch.
-      if (!correction || y !== correction.from || now > correction.until) {
-        route.scroll(position(), Math.min(.065, 36 / step));
-      }
+    const offset = window.scrollY;
+    if (correction && (now >= correction.until || offset !== y)) {
+      if (now >= correction.until || Math.abs(offset - correction.from) > 4) route.settle();
       correction = undefined;
+    }
+    // The browser can clamp scrollY on resize before ResizeObserver runs.
+    if (offset !== y && spacing() === step) {
+      y = offset;
+      alignAt = now + releaseDelay;
+      route.scroll(position(), Math.min(.065, 36 / step));
     }
     // Wait for both the native gesture (including momentum or a held thumb)
     // and a gap between notches. Correction is not a new gesture.

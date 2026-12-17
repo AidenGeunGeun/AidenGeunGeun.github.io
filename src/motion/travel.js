@@ -94,7 +94,6 @@ export function travel(initial) {
     aim(next);
     extreme = stop;
     preview = direction = 0;
-    return stop;
   }
 
   function advance(dt) {
@@ -115,5 +114,5 @@ export function travel(initial) {
     return progress(time);
   }
 
-  return { scroll, settle, advance };
+  return { get destination() { return stop; }, scroll, settle, advance };
 }
