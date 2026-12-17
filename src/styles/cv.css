@@ -115,7 +115,7 @@ canvas, .art { display: none; }
 }
 .machines, .documents { position: absolute; inset: 0; }
 .machines { flex-direction: column; justify-content: space-between; }
-.state { position: absolute; top: 50%; width: 100%; text-align: center; }
+.state { position: absolute; top: 47%; width: 100%; text-align: center; }
 .documents { justify-content: space-around; align-items: flex-end; }
 .token { position: absolute; transform: translate(-50%, -100%); }
 .token::after {

@@ -45,14 +45,17 @@ export function mountStory(root) {
   }
   reveal(".intro", -1, .015);
   reveal("#research small, #research h2", cue.channels - .14, cue.split - .1);
-  reveal(".question", cue.channels - .04, cue.lock - .29);
-  reveal("#research .answer > *", cue.lock - .03, cue.split - .11);
+  reveal("#research .question", cue.channels - .04, cue.lock - .13);
+  reveal("#research .answer > *", cue.lock, cue.split - .11);
   reveal(".token", cue.channels - .03, cue.lock - .07);
-  reveal("#systems .chapter > *", cue.prefill - .13, cue.hinge - .11);
-  reveal(".machines span", cue.prefill - .06, cue.hinge - .16);
+  reveal("#systems small, #systems h2", cue.prefill - .22, cue.hinge - .11);
+  reveal("#systems .question", cue.prefill - .13, cue.land - .15);
+  reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
+  reveal(".machines span", cue.prefill - .26, cue.hinge - .16);
+  reveal(".state", cue.land, cue.hinge - .16);
   reveal("#pathtent .chapter > *", cue.pages - .14, cue.fan - .105);
   reveal(".documents span", cue.pages - .04, cue.fan - .16);
-  reveal(".awards h2, .awards p, .awards li", cue.awards - .12, cue.sweep - .095);
+  reveal(".awards h2, .awards li", cue.awards - .12, cue.sweep - .095);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);

@@ -83,7 +83,7 @@ export function field(name, width, height, art, awards) {
       marks.push({
         letter, u, v, line, page, heading, passage, ink, phase, selected: active.has(col),
         top: .26 + wave(u),
-        decodeDelay: .32 * Math.floor(col * 7 / side) / 6,
+        decodeDelay: .32 * Math.floor(col / 6) / 7,
         glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
         alpha: 1 - (1 - (.35 + .61 * letter.coverage)) ** (1 / copies),
       });
@@ -99,15 +99,13 @@ export function field(name, width, height, art, awards) {
     const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
     const roll = ease(.24, cue.channels, p);
     const scan = ease(cue.scan, cue.lock, p);
-    const split = ease(cue.split, cue.prefill, p);
+    const split = (p - cue.split) / (cue.prefill - cue.split);
     const hinge = ease(cue.hinge, cue.pages, p);
     const fan = ease(cue.fan, cue.awards, p);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
     const bow = ease(0, .44, arc);
-    const gather = ease(cue.collect, cue.collect + .17, p);
-    const fly = ease(cue.collect + .17, cue.land - .1, p);
-    const land = ease(cue.land - .1, cue.land, p);
-    const pivot = sin(PI * split);
+    const release = ease(cue.collect - .06, cue.collect + .1, p);
+    const fly = (p - cue.collect) / (cue.land - cue.collect);
     const turn = sin(PI * hinge);
     const spread = sin(PI * fan);
     const beam = (time * .2) % 1 * 1.65 - .3;
@@ -165,7 +163,7 @@ export function field(name, width, height, art, awards) {
         const hit = ease(0, .13, scan - .8 * u - .07 * v);
         const focus = hit * (m.selected ? 1 : -.32);
         const front = sin(PI * hit);
-        const cx = .5 + d * (.75 + .19 * focus);
+        const cx = .5 + d * (.75 + .15 * hit);
         const cy = m.top + .61 * v + focus * (.15 * v - .068) - .018 * front;
         const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? 1 : .13, hit);
         move(taut, left + w * cx, top + h * cy, -.38 * front,
@@ -173,29 +171,27 @@ export function field(name, width, height, art, awards) {
       }
 
       if (split > 0 && hinge < 1) {
-        const fill = ease(cue.prefill, cue.collect - .12, p - .12 * (.7 * u + .3 * r));
-        const packet = !page && line >= 19;
-        const unpack = ease(cue.land, cue.decode - .32, p - m.decodeDelay);
-        const pulse = sin(PI * (page ? unpack : fill));
-        // The last five Spark rows become the first five rows on the Mac.
-        const plane = page ? (line + 5) / 28 : r;
-        const source = packet ? mix(plane, (line - 19) / 28, land) : plane;
-        const narrow = packet ? gather - land : 0;
-        const sx = (.74 * d + .19 * (.5 - source)) * (1 - .8 * narrow);
-        const sy = .175 + .24 * source + .103 * d + .435 * (packet ? land : page);
-        const travel = mix(sy, .405 + .145 * fly + .045 * (line - 21) / 4, narrow);
-        const intensity = page
-          ? .21 + unpack * (.56 + .18 * cos(43 * u))
-          : .27 + fill * (.51 - .51 * gather + (packet ? .73 * gather : 0));
-        move(split, left + w * (.5 + sx), top + h * (travel - (page ? .05 : .018) * pulse),
-          .87, size * (.91 + .29 * pulse), intensity + .06 * phase + .3 * pulse);
-        const px = width * .5 + span * (.76 * d - .23 * (r - .5) * sign);
-        const py = height * (.54 + .21 * sign + .2 * (r - .5) - .155 * d);
-        x = mix(x, px, pivot);
-        y = mix(y, py, pivot);
-        angle += pivot * sign;
-        light += pivot * (m.selected ? .38 : .22 * r);
-        scale *= 1 + .5 * pivot;
+        const edge = page ? r : 1 - r;
+        const fold = ease(0, .45, split - .12 * u);
+        const peel = ease(.32, .84, split - .16 * u);
+        const curl = sin(PI * peel);
+        const seam = .5 - .1 * d;
+        const sx = .5 + .78 * d + sign * (.5 - edge) * .145;
+        const sy = seam + sign * (.192 + .16 * edge);
+        const creaseX = .5 + .83 * d - .11 * sign * edge;
+        const creaseY = seam + sign * (.01 + .042 * edge);
+        const fill = ease(cue.prefill, cue.collect - .15, p - .09 * r - .06 * u);
+        const decode = ease(cue.land + .025, cue.decode - .34, p - m.decodeDelay - .02 * r);
+        const pulse = sin(PI * (page ? decode : fill));
+        const idle = .19 + .24 * (1 - edge) ** 7 + .07 * phase;
+        const output = .56 + .16 * cos(16 * PI * u) + .13 * phase;
+        const intensity = page ? mix(idle, output, decode) : idle + .49 * fill - .42 * release;
+        const ridge = page ? .024 * decode * sin(PI * r) * cos(16 * PI * u) : 0;
+        const px = mix(creaseX, sx, peel) + .055 * sign * curl * sin(PI * edge);
+        const py = mix(creaseY, sy, peel) + sign * (.068 * curl * edge + .022 * pulse * edge + ridge);
+        const spine = .13 + .43 * (1 - edge) ** 4 + (m.selected ? .45 : 0);
+        move(fold, left + w * px, top + h * py, .92 + .55 * curl,
+          size * (.83 + .3 * pulse), mix(spine, intensity, peel) + .36 * pulse);
       }
 
       if (hinge > 0 && fan < 1) {
@@ -246,6 +242,26 @@ export function field(name, width, height, art, awards) {
         light += .4 * sin(PI * settle);
       }
       stamp(x, y, angle, scale, light, m.glyph);
+    }
+
+    // The state is written by prefill, independently of the channel field.
+    if (p > cue.collect - .13 && hinge < 1) {
+      for (let col = 0; col < side; col++) {
+        const u = col / (side - 1);
+        const d = u - .5;
+        const write = ease(cue.collect - .13, cue.collect + .025, p - .085 * u);
+        const t = ease(0, .78, fly - .22 * u);
+        const cx = .4275 + .145 * t + .59 * d;
+        const cy = .348 + .304 * t - .1 * .59 / .78 * d;
+        for (let row = -2; row <= 2; row++) {
+          const rim = abs(row) === 2;
+          if (!rim && (col + 2 * row) % 7 === 0) continue;
+          const offset = row * (.008 + .003 * cos(3 * PI * d));
+          stamp(left + w * (cx - .8 * offset), top + h * (cy + offset),
+            .58, size * (rim ? .97 : .78), write * (rim ? 1 : .76) * (1 - hinge),
+            rim ? 0 : (col + row + 3) % 3);
+        }
+      }
     }
     return { x: .125 + .75 * scan, y: .132 + .25 * wave(scan) };
   };
