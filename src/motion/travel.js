@@ -50,6 +50,7 @@ export function travel(initial) {
   let velocity = 0;
   let speed = 1;
   let direction = 0;
+  let origin = stop;
   let extreme = stop;
   let preview = 0;
 
@@ -67,6 +68,7 @@ export function travel(initial) {
   function scroll(position, threshold) {
     const delta = position - extreme;
     if (Math.abs(delta) >= threshold && Math.sign(delta) !== direction) {
+      origin = extreme;
       direction = Math.sign(delta);
       let next = stop + direction;
       // A fast jump may put the scrollbar several chapters ahead of the
@@ -82,6 +84,8 @@ export function travel(initial) {
     }
     preview = 0;
     if (delta * direction > 0) extreme = position;
+    // A second short turn can still be near an abandoned scrollbar target.
+    if (Math.abs(position - origin) < .5) return;
     const nearest = Math.round(position);
     if ((nearest - stop) * direction > 0) aim(nearest);
   }

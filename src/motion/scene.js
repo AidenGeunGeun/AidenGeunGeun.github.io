@@ -30,6 +30,7 @@ export function mountStory(root) {
   const token = find(".token");
   const awards = find(".awards");
   const count = chapters.length - 1;
+  const hasScrollEnd = "onscrollend" in document;
   const releaseDelay = 240;
   root.style.setProperty("--range", `${count * 100}svh`);
   root.querySelectorAll(":scope > [id]").forEach(node => {
@@ -56,7 +57,7 @@ export function mountStory(root) {
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
   let frame, draw, ratio, lastProgress, lastFrame;
-  let route, step, y;
+  let route, step, y, correction;
   let alignAt = Infinity;
   let scrolling = false;
 
@@ -69,6 +70,7 @@ export function mountStory(root) {
   }
 
   function align() {
+    if (!hasScrollEnd) correction = { from: y, until: performance.now() + 100 };
     window.scrollTo(0, route.settle() * step);
     y = window.scrollY;
     alignAt = Infinity;
@@ -103,7 +105,12 @@ export function mountStory(root) {
     if (window.scrollY !== y && spacing() === step) {
       y = window.scrollY;
       alignAt = now + releaseDelay;
-      route.scroll(position(), Math.min(.065, 36 / step));
+      // Without scrollend a held thumb can immediately restore its previous
+      // offset. Retry after release instead of interpreting that as a notch.
+      if (!correction || y !== correction.from || now > correction.until) {
+        route.scroll(position(), Math.min(.065, 36 / step));
+      }
+      correction = undefined;
     }
     // Wait for both the native gesture (including momentum or a held thumb)
     // and a gap between notches. Correction is not a new gesture.
@@ -167,7 +174,7 @@ export function mountStory(root) {
   motion.addEventListener("change", layout);
   document.addEventListener("visibilitychange", resize);
   window.addEventListener("hashchange", navigate);
-  if ("onscrollend" in document) {
+  if (hasScrollEnd) {
     document.addEventListener("scroll", onScroll);
     document.addEventListener("scrollend", onScrollEnd);
   }
