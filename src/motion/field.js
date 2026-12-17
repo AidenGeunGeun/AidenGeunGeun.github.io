@@ -59,6 +59,7 @@ export function field(name, width, height, art, awards, copy) {
     return {
       x: width / 2 + unit * (x - (portrait ? second ? 105 : 36 : 64)),
       y: height * center + unit * (y - 9.5 + (portrait ? second ? 13 : -13 : 0)),
+      front: portrait ? (x + .38 * (y - 9.5)) / 131 : .5 + unit * ((x - 64) / width + .18 * (y - 9.5) / height),
       coverage,
     };
   }).sort((a, b) => a.x - b.x || a.y - b.y);
@@ -98,7 +99,6 @@ export function field(name, width, height, art, awards, copy) {
   const span = min(width * .85, height * (portrait ? 1 : 1.7));
 
   const water = ocean(width, height, art, portrait, copy, awards, unit, center);
-  const positions = new Float32Array(marks.length * 5);
 
   return function draw(p, time, stamp, plate) {
     const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
@@ -130,10 +130,10 @@ export function field(name, width, height, art, awards, copy) {
     const documents = hinge * (1 - fan);
     const part = fan * (1 - bow);
     const crest = time * 1.14 - .54;
+    const fold = ease(.44, .81, p) * (1 - gather) + bow * (1 - settle);
     const exchange = water({ time, crest, channels, machines, documents, part, bow, wake,
-      twist: sin(PI * roll), scan, match: ease(cue.compare, cue.match, p), receipt, transit,
+      twist: sin(PI * roll), fold, scan, match: ease(cue.compare, cue.match, p), receipt, transit,
       passage: spread + sin(PI * bow) + sin(PI * gather) }, plate.grain);
-    let index = 0;
     let x, y, angle, scale, light;
 
     function move(t, tx, ty, turn, radius, brightness) {
@@ -150,14 +150,13 @@ export function field(name, width, height, art, awards, copy) {
       const d = u - .5;
       const sign = page ? 1 : -1;
       const shade = sin(9 * u - 4 * v - time);
-      const path = mix(letter.x / width + .18 * (letter.y / height - center), u + .17 * (v - .5),
-        roll * (1 - settle));
+      const path = mix(letter.front, u + .17 * (v - .5), roll * (1 - settle));
       const current = 5.15 * path + channels * (2.72 * v - 1.04) - crest;
       const raised = ease(.33, 1, cos(current));
       const letterLight = m.alpha * (1.09 + .08 * shade + .39 * raised);
       const letterY = letter.y - unit * (3.6 * raised - .74);
       const letterAngle = .28 * sin(current);
-      const letterSize = unit * (1.05 + .29 * raised);
+      const letterSize = unit * (portrait ? 1.19 + .17 * raised : 1.05 + .29 * raised);
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
       y = letterY + lift * height * .105 * sin(tilt);
@@ -245,14 +244,14 @@ export function field(name, width, height, art, awards, copy) {
       }
 
       if (fan > 0) {
-        const fold = PI * u;
+        const angleU = PI * u;
         const rule = page ? awards.bottom + lip : awards.top - lip;
         const rx = awards.left + awards.width * u;
         const ry = rule + sign * lip * (.34 * r + .13 * sin(5.15 * u - crest) + .1 * raised);
         move(fan, rx, ry, 1.57, awards.width / 112, .047 + .52 * (1 - r) ** 9);
         const fx = width / 2 + span * (.79 * d - sign * .085 * (r - .5));
-        const fy = height * (.54 + sign * (.14 + .093 * sin(fold)) + .206 * (r - .5) - d * .16);
-        move(spread, fx, fy, 1.57 + sign * .48 * cos(fold), min(span / 78, height / 54),
+        const fy = height * (.54 + sign * (.14 + .093 * sin(angleU)) + .206 * (r - .5) - d * .16);
+        move(spread, fx, fy, 1.57 + sign * .48 * cos(angleU), min(span / 78, height / 54),
           .33 + .52 * (1 - r) + .08 * phase);
       }
 
@@ -269,18 +268,27 @@ export function field(name, width, height, art, awards, copy) {
         move(settle, letter.x, letterY + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
           letterAngle + unroll * .52 * cos(2 * bend), letterSize, letterLight);
       }
-      exchange(m, x, y, light, current);
-      positions[index++] = x;
-      positions[index++] = y;
-      positions[index++] = angle;
-      positions[index++] = scale;
-      positions[index++] = light;
+      m.x = x;
+      m.y = y;
+      m.angle = angle;
+      m.scale = scale;
+      m.light = light;
+      m.current = current;
+    }
+
+    // Each column shares the projected tangents at its two lips.
+    for (let col = 0; col < side; col++) {
+      const start = col * side;
+      for (let row = 0; row < side; row++) {
+        const m = marks[start + row];
+        const lip = start + m.page * (side - 1);
+        const before = marks[col ? lip - side : lip];
+        const after = marks[col === side - 1 ? lip : lip + side];
+        exchange(m, marks[lip], after.x - before.x, after.y - before.y);
+      }
     }
     plate.paint();
-    index = 0;
-    for (const m of marks) {
-      stamp(positions[index++], positions[index++], positions[index++], positions[index++], positions[index++], m.glyph);
-    }
+    for (const m of marks) stamp(m.x, m.y, m.angle, m.scale, m.light, m.glyph);
 
     if (write > 0 && absorb < 1) {
       const stretch = sin(PI * fly);
