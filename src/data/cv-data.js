@@ -40,10 +40,10 @@ export const story = {
   pathtent: {
     label: "03   Engineering   /   Pre-launch",
     title: "Pathtent",
-    text: "Patents can describe the same mechanism in different words. Trademarks can sound alike across scripts. We build search for both.",
+    text: "I build patent and trademark search for inventors, businesses and IP professionals. We search past filings by how inventions work and how marks look or sound.",
     examples: [
-      { kind: "Patents", query: "zipper", result: "Separable fastener", reason: "A slider interlocks two rows of teeth." },
-      { kind: "Trademarks", query: "Aiden", result: "에이든", language: "ko", reason: "Same sound, both on bags." },
+      { kind: "Patent search", query: "zipper", result: "Separable fastener", reason: "US 1,219,881 · A slider joins two rows of teeth." },
+      { kind: "Trademark search", query: "Aiden", result: "에이든", language: "ko", reason: "Similar sound, same goods: bags." },
     ],
     note: "Co-founder and CTO",
     links: { "My role": "?cv#pathtent" },
@@ -122,7 +122,7 @@ export const cv = {
       title: "Pathtent",
       date: "2025 – present",
       credit: "Co-founder and CTO · Pre-launch",
-      detail: "I lead engineering at Pathtent. I trained a patent retrieval model on examiner citations and built trademark search across spelling, sound, scripts and logos. Inventors preparing to file get the same depth of prior-art search as patent attorneys, who can extend the investigation. Small businesses can check earlier names and logos before filing.",
+      detail: "I lead engineering at Pathtent. I trained a patent retrieval model on examiner citations and built trademark search across spelling, sound, scripts and logos. To measure search quality, I checked whether each engine found the patents or marks examiners cited on real filings. Inventors preparing to file get the same depth of prior-art search as patent attorneys, who can extend the investigation. Small businesses can check earlier names and logos before filing.",
       links: { "Zipper example · Separable fastener": "https://patents.google.com/patent/US1219881A/en" },
     },
     {

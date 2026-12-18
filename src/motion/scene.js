@@ -204,7 +204,8 @@ export function mountStory(root) {
     state.style.transform = `translateY(${-50 - 50 * dock}%)`;
     rows.forEach((node, i) => {
       const current = sweep(p, 0, (i + .5) / rows.length);
-      const opacity = ease(.54, .69, current) - ease(cue.sweep - .095 + i * .025, cue.sweep + .065 + i * .025, p);
+      const enter = i ? .5 : .32;
+      const opacity = ease(enter, enter + .17, current) - ease(cue.sweep - .095 + i * .025, cue.sweep + .065 + i * .025, p);
       node.style.opacity = opacity;
       node.inert = opacity < .5;
     });
