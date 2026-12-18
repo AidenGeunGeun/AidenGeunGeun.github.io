@@ -126,7 +126,7 @@ canvas, .art { display: none; }
   width: 100%;
   height: 100dvh;
 }
-.motion .art {
+.motion .art, .motion .searches {
   display: block;
   position: fixed;
   width: 38%;
@@ -136,18 +136,25 @@ canvas, .art { display: none; }
   color: #bbb;
   font-size: clamp(12px, 1.1vw, 18px);
 }
-.machines, .documents, .channels { position: absolute; inset: 0; }
+.machines, .channels { position: absolute; inset: 0; }
 .machines { flex-direction: column; justify-content: space-between; }
 .state { position: absolute; width: max-content; line-height: 1.25; }
 .channels { display: flex; align-items: center; justify-content: center; gap: 2em; bottom: auto; line-height: 1.16; }
 .channels span { display: flex; align-items: center; gap: .6em; }
 .channels span::before { content: ""; height: 1.2em; border-left: 2px solid white; }
 .channels span + span::before { border-color: #888; border-left-style: dotted; }
-.documents, .excerpts { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; text-align: center; }
-.documents { align-content: space-between; }
-.documents span:first-child { grid-column: span 2; }
-.excerpts { position: absolute; width: 100%; top: 44%; transform: translateY(-50%); color: white; font: 400 clamp(14px, 1.5vw, 24px)/1.15 "Helvetica Neue", sans-serif; letter-spacing: -.012em; }
-.excerpts span { max-width: min(95%, 7.5em); text-wrap: balance; }
+.searches { color: #bbb; }
+.searches p { color: white; font-size: 1.25em; margin: .16em 0; }
+.story:not(.motion) .searches div { margin: 1.2em 0; }
+.motion .searches {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(12px, min(1.45vw, 2.35dvh), 26px);
+}
+.motion .searches p { font-size: 1.46em; line-height: 1.12; letter-spacing: -.035em; }
+.motion .searches small { font-size: max(11px, .77em); }
 .token { position: absolute; transform: translate(-50%, -100%); }
 .token::after {
   content: "";
@@ -219,7 +226,8 @@ canvas, .art { display: none; }
 @media (max-aspect-ratio: 1/1) {
   :root { --bar: 10svh; }
   .story { font-size: clamp(17px, 2.4svh, 3.4vw + 6px); }
-  .motion .art { width: 86%; left: 7%; top: 11dvh; height: 41dvh; }
+  .motion .art, .motion .searches { width: 86%; left: 7%; top: 11dvh; height: 41dvh; }
+  .motion .searches { font-size: clamp(13px, 1.85dvh, 3.7vw + 1px); }
   .motion .chapter { top: 56dvh; left: 7%; width: 86%; }
   .chapter h2 { font-size: min(9.6vw, 6svh); margin: .36em 0; }
   .chapter .links { margin-top: .35em; }
@@ -259,7 +267,7 @@ canvas, .art { display: none; }
 }
 
 @media (max-height: 780px) and (orientation: portrait) {
-  .motion .art { height: 34dvh; }
+  .motion .art, .motion .searches { height: 34dvh; }
   .motion .chapter { top: 46dvh; }
   .chapter .note { margin-top: .45em; font-size: 15px; }
   .chapter .links { margin-top: .15em; }

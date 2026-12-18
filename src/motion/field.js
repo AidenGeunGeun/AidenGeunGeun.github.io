@@ -6,11 +6,15 @@ const active = new Set([3, 10, 14, 21, 28, 34, 43]);
 
 // Choreography shared by the field and caption reveals, independent of scroll distance.
 export const cue = {
-  roll: .9, channels: 1.52, scan: 1.82, lock: 2.36,
+  scan: 1.82, lock: 2.36,
   split: 2.82, prefill: 3.48, collect: 3.8, land: 4.26, decode: 4.73,
-  hinge: 4.96, pages: 5.63, compare: 5.91, match: 6.31,
-  fan: 6.58, awards: 7.32, sweep: 8.06, name: 9.15, end: 9.46,
+  index: 4.96, find: 5.54, current: 6.48, awards: 7.52,
+  sweep: 8.06, name: 9.15, end: 9.46,
 };
+
+export function sweep(p, u, y) {
+  return (p - cue.current) / (cue.awards - cue.current) - .32 * y - .14 * u;
+}
 
 export function ease(start, end, value) {
   const t = max(0, min(1, (value - start) / (end - start)));
@@ -59,6 +63,7 @@ export function field(name, width, height, art, awards, copy) {
     return {
       x: width / 2 + unit * (x - (portrait ? second ? 105 : 36 : 64)),
       y: height * center + unit * (y - 9.5 + (portrait ? second ? 13 : -13 : 0)),
+      release: .55 * (1 - y / 19) ** 1.5,
       front: portrait ? (x + .38 * (y - 9.5)) / 131 : .5 + unit * ((x - 64) / width + .18 * (y - 9.5) / height),
       coverage,
     };
@@ -78,13 +83,13 @@ export function field(name, width, height, art, awards, copy) {
       const v = row / (side - 1);
       const line = row % 24;
       const page = row < 24 ? 0 : 1;
-      const passage = line - (page ? 13 : 7);
-      const heading = line === 0 || line === 1;
-      const end = [34, 23, 0, 45, 43, 39, 0, 46, 45, 31, 0, 44, 37, 46, 45, 31, 0, 43, 45, 42, 36, 0, 44, 28][line];
-      const ink = col < end && (col + line * 3) % 9 !== 7;
       const phase = sin(col * 7 + row * 13);
+      const margin = copy.margins[Math.floor(v * (copy.margins.length - .001))];
       marks.push({
-        letter, u, v, line, page, heading, passage, ink, phase, selected: active.has(col),
+        letter, u, v, line, page, phase, margin, selected: active.has(col),
+        depth: .5 + .5 * sin(41 * u + .72 * row),
+        record: sin(row * 7.1),
+        ink: (col + 3 * line) % 11 !== 0 && cos(col * .59 + line * 3) > -.77,
         top: .26 + wave(u),
         decodeDelay: .282 * Math.hypot(u - .35, .9 * line / 23),
         glyph: letter.coverage < .34 || phase < -.94 ? 2 : letter.coverage < .8 || phase < -.37 ? 1 : 0,
@@ -95,21 +100,19 @@ export function field(name, width, height, art, awards, copy) {
 
   const { left, top, width: w, height: h } = art;
   const size = min(w / 49, h / 58);
-  const lip = min(height * .066, (awards.top - .14 * height) * .65);
   const span = min(width * .85, height * (portrait ? 1 : 1.7));
 
   const water = ocean(width, height, art, portrait, copy, awards, unit, center);
 
   return function draw(p, time, stamp, plate) {
-    const lift = ease(.05, .44, p) * (1 - ease(.46, cue.roll, p));
-    const roll = ease(.24, cue.channels, p);
+    const thread = p / cue.scan;
     const scan = ease(cue.scan, cue.lock, p);
     const bank = ease(cue.split - .1, cue.prefill, p);
     const orbit = sin(PI * bank);
     const yaw = 1.12 * orbit;
     const flatten = ease(cue.split - .05, cue.split + .31, p);
-    const hinge = ease(cue.hinge, cue.pages, p);
-    const fan = ease(cue.fan, cue.awards, p);
+    const index = ease(cue.index, cue.find + .14, p);
+    const work = ease(0, .46, sweep(p, .5, .5));
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
     const bow = ease(0, .43, arc);
     const join = ease(.41, .69, arc);
@@ -119,21 +122,18 @@ export function field(name, width, height, art, awards, copy) {
     const fly = ease(cue.collect, cue.land, p);
     const write = ease(cue.collect - .15, cue.collect, p);
     const absorb = ease(cue.land + .07, cue.decode - .06, p);
-    const turn = sin(PI * hinge);
-    const spread = sin(PI * fan);
-    const gather = ease(cue.roll, cue.channels, p);
+    const gather = ease(.29, 1, thread);
     const wake = ease(cue.land, cue.decode, p);
     const receipt = sin(PI * wake);
     const transit = write * (1 - ease(cue.land, cue.land + .18, p));
     const channels = gather * (1 - bank);
-    const machines = bank * (1 - hinge);
-    const documents = hinge * (1 - fan);
-    const part = fan * (1 - bow);
+    const machines = bank * (1 - index);
+    const records = index * (1 - work);
+    const part = work * (1 - bow);
     const crest = time * 1.14 - .54;
-    const fold = ease(.44, .81, p) * (1 - gather) + bow * (1 - settle);
-    const exchange = water({ time, crest, channels, machines, documents, part, bow, wake,
-      twist: sin(PI * roll), fold, scan, match: ease(cue.compare, cue.match, p), receipt, transit,
-      passage: spread + sin(PI * bow) + sin(PI * gather) }, plate.grain);
+    const fold = bow * (1 - settle);
+    const exchange = water({ time, crest, channels, machines, records, part, bow, wake,
+      fold, scan, receipt, transit, passage: sin(PI * bow), sweep: (u, y) => sweep(p, u, y) }, plate.grain);
     let x, y, angle, scale, light;
 
     function move(t, tx, ty, turn, radius, brightness) {
@@ -150,47 +150,58 @@ export function field(name, width, height, art, awards, copy) {
       const d = u - .5;
       const sign = page ? 1 : -1;
       const shade = sin(9 * u - 4 * v - time);
-      const path = mix(letter.front, u + .17 * (v - .5), roll * (1 - settle));
+      const path = mix(letter.front, u + .17 * (v - .5), gather * (1 - settle));
       const current = 5.15 * path + channels * (2.72 * v - 1.04) - crest;
       const raised = ease(.33, 1, cos(current));
       const letterLight = m.alpha * 1.15;
       const letterSize = unit * (portrait ? 1.24 : 1.12);
-      const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
-      x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
-      y = letter.y + lift * height * .105 * sin(tilt);
-      angle = .55 * lift * cos(tilt);
+      x = letter.x;
+      y = letter.y;
+      angle = 0;
       scale = letterSize;
       light = letterLight;
 
-      // A half twist exposes the reverse face. Depth controls the projected
-      // width, the brightness of the lip and the spacing of adjacent marks.
-      if (p < cue.channels) {
-        const open = ease(.27, cue.roll - .12, p - .12 * u);
-        const theta = (u * 1.15 - .69 * roll + .06) * PI;
-        const edge = v - .5;
-        const depth = edge * sin(theta);
-        const perspective = 1 / (1 - .5 * depth);
-        const bend = (u + .48 * roll) * 2 * PI;
-        const rx = .5 * width + span * (.94 * d + .14 * depth + .044 * sin(bend));
-        const ry = height * (.54 + .13 * sin(bend) + .41 * edge * cos(theta) * perspective - .041 * raised);
-        const rim = ease(.39, .5, abs(edge));
-        move(open, rx, ry, -.7 * sin(theta) + .55 * cos(bend),
-          min(span / 77, height / 52) * perspective, .38 + .61 * depth + .37 * rim + .04 * phase + .3 * raised);
-      }
-
-      if (p >= cue.roll && bank < 1) {
-        const taut = ease(cue.roll, cue.channels - .18, p - .18 * (1 - u));
+      if (bank < 1) {
         const hit = ease(-.025, .04, scan - .96 * u);
         const focus = hit * (m.selected ? 1 : -.32) * (1 - flatten);
         const front = sin(PI * hit);
         const cx = .5 + d * .86;
         const cy = mix(m.top, .2, flatten) + .59 * v + focus * (.14 * v - .05) - .018 * front;
         const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? .94 : .38 + .09 * shade, hit);
-        move(taut, left + w * cx, top + h * (cy + .024 * raised * focus), -.38 * front,
+        const tx = left + w * cx;
+        const ty = top + h * (cy + .024 * raised * focus);
+        const start = letter.release + .045 * m.depth;
+        const pull = ease(start, start + .405 + .16 * (1 - start / .6), thread);
+        move(pull, tx, ty, -.38 * front,
           size * (1 + (.41 + .64 * raised) * focus + .32 * front), contrast + .44 * front + .18 * raised);
+        if (pull > 0 && pull < 1) {
+          const bend = height * (portrait ? -.18 : .21) * (.64 + .54 * m.depth - .23 * u);
+          const slack = width * (portrait ? .14 : .04) * (.64 + .32 * m.depth);
+          const tension = 4 * pull * (1 - pull);
+          x = mix(letter.x, tx, pull * pull * (3 - 2 * pull)) + tension * slack;
+          y += tension * bend;
+          scale *= 1 - .68 * tension;
+          light *= 1 - .6 * tension;
+          angle = tension * (portrait ? .25 : -1.3);
+        }
+        if (thread > 0 && thread < 1 && line % 4 === 3) {
+          const head = ease(0, .57, thread - .1 * m.depth);
+          const tail = ease(.39, 1, thread + .05 * m.depth);
+          let px = letter.x, py = letter.y;
+          for (let j = 0; j <= 80; j++) {
+            const s = mix(tail, head, j / 80);
+            const arch = 4 * s * (1 - s);
+            const sx = mix(letter.x, tx, s * s * (3 - 2 * s)) + arch * width * (portrait ? .14 : .04) * (.64 + .32 * m.depth);
+            const sy = mix(letter.y, ty, s) + arch * height * (portrait ? -.18 : .21) * (.64 + .54 * m.depth - .23 * u);
+            const ink = min(1, (head - tail) * 4) * (.045 + .32 * m.depth ** 3) * (.7 + .3 * cos(s * 17 + u * 8));
+            if (j) plate.grain(px, py, (sx - px) * .5, (sy - py) * .5, ink);
+            px = sx;
+            py = sy;
+          }
+        }
       }
 
-      if (bank > 0 && hinge < 1) {
+      if (bank > 0 && index < 1) {
         const edge = page ? r : 1 - r;
         const depth = d * sin(yaw);
         const zoom = 1 / (1 + .58 * depth);
@@ -217,40 +228,32 @@ export function field(name, width, height, art, awards, copy) {
         light += bank * weave * (.19 * raised + .7 * ripple - .12 * transit);
       }
 
-      if (hinge > 0 && fan < 1) {
-        const outer = page ? u : 1 - u;
-        const set = ease(cue.pages - .17, cue.pages + .02, p - .22 * r - .04 * u);
-        const liftLine = ease(cue.compare, cue.match - .15, p - .12 * page - .03 * u);
-        const pull = m.passage >= 0 && m.passage < 3 ? liftLine : 0;
-        const lineY = .11 + .69 * r;
-        const dx = .5 + sign * (.08 + .39 * outer + .025 * (r - .5) - .063 * pull);
-        // The paragraphs make room as the two excerpts move to one baseline.
-        const above = .13 + .12 * line / (page ? 12 : 6);
-        const below = .63 + .17 * (line - (page ? 16 : 10)) / (page ? 7 : 13);
-        const aligned = m.passage < 0 ? above : m.passage > 2 ? below : .58 + .01 * m.passage;
-        const dy = mix(lineY, aligned, liftLine) + .065 * outer * (1 - pull) - .013 * raised * pull;
-        const ink = m.ink ? mix((m.heading ? .87 : .48) + .14 * phase, 1, pull) : .015;
-        const thickness = min(w / 75, h / 37) * (m.heading ? 1.2 : 1 + .46 * pull);
-        move(hinge, left + w * dx, top + h * (dy + .04 * (1 - set)), 1.57 + sign * .16 * (1 - pull),
-          thickness, mix(.35 + .1 * phase, ink, set));
-        const spine = .034 + .411 * outer + .03 * sin(PI * r);
-        x = mix(x, left + w * (.5 + sign * spine), turn);
-        y = mix(y, top + h * (.265 + .58 * r - .13 * sin(PI * outer) + .055 * sign * outer), turn);
-        angle -= turn * sign * .69;
-        scale *= 1 + turn * .42 * outer;
-        light += turn * (.07 + .2 * sin(PI * outer)) + documents * (m.ink ? .27 * raised : 0);
-      }
+      if (index > 0) {
+        const find = ease(cue.find, cue.find + .49, p - page * .16 - .06 * u);
+        const hit = line === 11;
+        const inner = page ? line < 11 : line > 11;
+        const lane = page ? 1 - r : r;
+        const edge = inner ? .5 + sign * (.01 + .063 * (1 - lane)) : page + .025 - .137 * r;
+        const plane = .5 + d * (1.08 + .19 * m.record) + .076 * m.record;
+        const depth = hit ? find : -.12 * find;
+        const dx = mix(plane, .5 + .96 * d, depth);
+        const dy = mix(.04 + .92 * v - d * (.14 - .27 * v), hit ? .25 + .5 * page : edge, find);
+        const ink = hit ? .89 + .1 * raised : (m.ink ? .42 + .19 * m.record + .13 * raised : .04) * (1 - .49 * find);
+        move(index, left + w * dx, top + h * dy, PI / 2 + (.14 - .27 * v) * (1 - find),
+          w / 44 * (1 + depth), hit ? ink * (1 - ease(.38, .86, find)) : ink);
 
-      if (fan > 0) {
-        const angleU = PI * u;
-        const rule = page ? awards.bottom + lip : awards.top - lip;
-        const rx = awards.left + awards.width * u;
-        const ry = rule + sign * lip * (.34 * r + .13 * sin(5.15 * u - crest) + .1 * raised);
-        move(fan, rx, ry, 1.57, awards.width / 112, .047 + .52 * (1 - r) ** 9);
-        const fx = width / 2 + span * (.79 * d - sign * .085 * (r - .5));
-        const fy = height * (.54 + sign * (.14 + .093 * sin(angleU)) + .206 * (r - .5) - d * .16);
-        move(spread, fx, fy, 1.57 + sign * .48 * cos(angleU), min(span / 78, height / 54),
-          .33 + .52 * (1 - r) + .08 * phase);
+        if (p > cue.current) {
+          const run = sweep(p, u, m.margin);
+          const arrive = ease(0, .46, run);
+          const trail = 4 * arrive * (1 - arrive);
+          const level = height * m.margin;
+          const rule = line % 12 === 0;
+          move(arrive, awards.left + awards.width * u, level, PI / 2, awards.width / 75, rule ? .32 : 0);
+          y += trail * height * (.12 * (.5 - u) + .027 * m.record);
+          scale += trail * awards.width / 32;
+          angle -= trail * .18;
+          light += trail * (.26 + .12 * phase);
+        }
       }
 
       if (arc > 0) {
@@ -285,8 +288,48 @@ export function field(name, width, height, art, awards, copy) {
         exchange(m, marks[lip], after.x - before.x, after.y - before.y);
       }
     }
+    const cursor = { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
+    if (thread > .48 && scan < .09) {
+      const a = marks[0].letter;
+      const head = ease(.48, 1, thread);
+      const tail = ease(.72, 1.07, thread);
+      for (let i = 0; i <= 180; i++) {
+        const t = mix(tail, head, i / 180);
+        const x = mix(a.x, left + w * cursor.x, t * t * (3 - 2 * t)) + 4 * t * (1 - t) * width * (portrait ? .16 : .035);
+        const y = mix(a.y, top + h * cursor.y - 7, t) + 4 * t * (1 - t) * height * (portrait ? -.11 : .29);
+        plate.grain(x, y, .7, .1, min(1, (head - tail) * 4) * (.15 + 1.3 * (i / 180) ** 6));
+      }
+    }
     plate.paint();
     for (const m of marks) stamp(m.x, m.y, m.angle, m.scale, m.light, m.glyph);
+
+    const zip = ease(cue.find, cue.current - .11, p);
+    const slider = ease(cue.find, cue.find + .3, p) * (1 - ease(cue.current, cue.current + .23, p));
+    if (slider > 0) {
+      const at = .09 + .54 * zip;
+      const pitch = min(w / 49, h / 37);
+      const cy = top + h * .5;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 45; i++) {
+          const u = .06 + .02 * i + .005 * side;
+          const gap = max(0, u - at);
+          const tooth = pitch * (.28 + 3 * gap) + h * .44 * gap * gap;
+          const x = left + w * u;
+          const angle = side * gap * 1.6;
+          stamp(x, cy + side * tooth, angle, pitch * 1.64, slider, 0);
+          stamp(x, cy + side * (tooth + pitch * .83), angle + PI / 2, w / 34, slider * .82, 1);
+        }
+        for (let i = 0; i < 20; i++) {
+          const t = i / 19;
+          const x = left + w * at + pitch * (t * 5 - 2);
+          stamp(x, cy + side * pitch * (1.52 + .85 * t * t), PI / 2, pitch, slider, 1);
+          stamp(x - pitch * 3, cy + side * pitch * .67, PI / 2, pitch, slider, 1);
+        }
+      }
+      for (const offset of [-5, -2, 0, 3]) {
+        stamp(left + w * at + pitch * offset, cy, 0, pitch * (offset === 3 ? 5 : 2), slider, 1);
+      }
+    }
 
     if (write > 0 && absorb < 1) {
       const stretch = sin(PI * fly);
@@ -305,6 +348,6 @@ export function field(name, width, height, art, awards, copy) {
         }
       }
     }
-    return { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
+    return cursor;
   };
 }

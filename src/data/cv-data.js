@@ -40,7 +40,11 @@ export const story = {
   pathtent: {
     label: "03   Engineering   /   Pre-launch",
     title: "Pathtent",
-    text: "We match an invention’s features to passages in earlier patents.",
+    text: "Patents can describe the same mechanism in different words. Trademarks can sound alike across scripts. We build search for both.",
+    examples: [
+      { kind: "Patents", query: "zipper", result: "Separable fastener", reason: "A slider interlocks two rows of teeth." },
+      { kind: "Trademarks", query: "Aiden", result: "에이든", language: "ko", reason: "Same sound, both on bags." },
+    ],
     note: "Co-founder and CTO",
     links: { "My role": "?cv#pathtent" },
   },
@@ -118,8 +122,8 @@ export const cv = {
       title: "Pathtent",
       date: "2025 – present",
       credit: "Co-founder and CTO · Pre-launch",
-      detail: "I lead engineering for patent and trademark search. I built the integration that carries findings from a prior-art consultation into a draft patent specification for review.",
-      links: { "Safety pin example · US 6,281": "https://patents.google.com/patent/US6281A/en" },
+      detail: "I lead engineering at Pathtent. I trained a patent retrieval model on examiner citations and built trademark search across spelling, sound, scripts and logos. Inventors preparing to file get the same depth of prior-art search as patent attorneys, who can extend the investigation. Small businesses can check earlier names and logos before filing.",
+      links: { "Zipper example · Separable fastener": "https://patents.google.com/patent/US1219881A/en" },
     },
     {
       title: "DeepAuto.ai",

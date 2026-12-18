@@ -76,14 +76,6 @@ function Story() {
         </div>
         <div className="machines"><span>DGX Spark · Prefill</span><span>Mac Studio · Decode</span></div>
         <span className="state">KV cache +<br />recurrent state</span>
-        <div className="documents">
-          <span>Safety pin · Example</span>
-          <span>Feature</span><span>US 6,281</span>
-        </div>
-        <div className="excerpts">
-          <span>one continuous wire</span>
-          <span>“one piece of wire”</span>
-        </div>
       </div>
       <section className="intro">
         <h1>Aiden Kim</h1>
@@ -91,7 +83,7 @@ function Story() {
         <a className="scroll" href="#research" aria-label="Scroll to research">↓</a>
       </section>
       {["research", "systems", "pathtent"].map(id => {
-        const { label, title, question, results, text, note, links } = story[id];
+        const { label, title, question, results, text, examples, note, links } = story[id];
         return (
           <div id={id} key={id} tabIndex={-1}>
             <section className="chapter">
@@ -103,6 +95,17 @@ function Story() {
               <div className="answer">
                 {results?.map(result => <Comparison key={result.caption} {...result} />)}
                 {text && <p>{text}</p>}
+                {examples && (
+                  <div className="searches">
+                    {examples.map(({ kind, query, result, language, reason }) => (
+                      <div key={kind}>
+                        <small>{kind} · Example</small>
+                        <p>{query} → <span lang={language}>{result}</span></p>
+                        {reason}
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {note && <p className="note">{note}</p>}
                 <Links items={links} />
               </div>

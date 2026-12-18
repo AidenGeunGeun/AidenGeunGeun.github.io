@@ -1,4 +1,4 @@
-import { cue, ease, field, sampleName } from "./field.js";
+import { cue, ease, field, sampleName, sweep } from "./field.js";
 import { chapters, travel } from "./travel.js";
 
 function glyphs() {
@@ -73,6 +73,7 @@ export function mountStory(root) {
   const token = find(".token");
   const state = find(".state");
   const awards = find(".awards");
+  const rows = [...awards.querySelectorAll("h2, li")];
   const count = chapters.length - 1;
   const hasScrollEnd = "onscrollend" in document;
   const releaseDelay = 240;
@@ -89,25 +90,24 @@ export function mountStory(root) {
     });
   }
   reveal(".intro", -1, .015);
-  reveal("#research .heading", cue.channels - .17, cue.split + .05);
-  reveal("#research .question", cue.channels - .02, cue.lock - .115);
+  reveal("#research .heading", cue.scan - .49, cue.split + .05);
+  reveal("#research .question", cue.scan - .35, cue.lock - .115);
   reveal("#research .answer > *", cue.lock + .045, cue.split - .11);
-  reveal(".token", cue.channels - .03, cue.lock - .07);
+  reveal(".token", cue.scan - .15, cue.lock - .07);
   reveal(".channels", cue.lock, cue.split - .11);
-  reveal("#systems .heading", cue.split + .24, cue.hinge + .045);
+  reveal("#systems .heading", cue.split + .24, cue.index + .045);
   reveal("#systems .question", cue.prefill - .19, cue.land - .16);
-  reveal("#systems .answer > *", cue.land + .03, cue.hinge - .11);
-  reveal(".machines span", cue.prefill - .19, cue.hinge - .16);
-  reveal(".state", cue.collect - .14, cue.hinge - .16);
-  reveal("#pathtent .heading", cue.hinge + .235, cue.fan - .105);
-  reveal("#pathtent .answer > *", cue.pages - .1, cue.fan - .105);
-  reveal(".documents", cue.pages - .04, cue.fan - .16);
-  reveal(".excerpts", cue.match - .125, cue.fan - .16);
-  reveal(".awards h2, .awards li", cue.awards - .12, cue.sweep - .095);
+  reveal("#systems .answer > *", cue.land + .03, cue.index - .11);
+  reveal(".machines span", cue.prefill - .19, cue.index - .16);
+  reveal(".state", cue.collect - .14, cue.index - .16);
+  reveal("#pathtent .heading", cue.index + .235, cue.current);
+  reveal("#pathtent .answer > :not(.searches)", cue.index + .55, cue.current);
+  reveal(".searches div:first-child", cue.find + .16, cue.current);
+  reveal(".searches div:last-child", cue.find + .34, cue.current + .085);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
-  let frame, draw, ratio, lastProgress, lastFrame, plate;
+  let frame, draw, ratio, lastProgress, lastFrame, plate, margins;
   let time = 0;
   let route, step, y, correction;
   let alignAt = Infinity;
@@ -202,6 +202,11 @@ export function mountStory(root) {
     state.style.left = `${56 + 11 * dock}%`;
     state.style.top = `${50 + 10 * dock}%`;
     state.style.transform = `translateY(${-50 - 50 * dock}%)`;
+    rows.forEach((node, i) => {
+      const opacity = ease(.42, .67, sweep(p, 0, margins[i])) - ease(cue.sweep - .095 + i * .025, cue.sweep + .065 + i * .025, p);
+      node.style.opacity = opacity;
+      node.inert = opacity < .5;
+    });
     for (const { node, enter, exit, label } of layers) {
       const incoming = ease(enter, enter + .2, p);
       const outgoing = ease(exit, exit + .16, p);
@@ -235,7 +240,9 @@ export function mountStory(root) {
     const intro = range.getBoundingClientRect();
     const text = [...root.querySelectorAll(".chapter")];
     const contact = find(".contact .links");
+    margins = rows.map(node => node.getBoundingClientRect().bottom / height);
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
+      margins,
       header: header.offsetHeight,
       introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
       introHeight: intro.height, introWidth: intro.width,
@@ -250,7 +257,7 @@ export function mountStory(root) {
 
   function layout() {
     root.classList.toggle("motion", motion.matches);
-    for (const { node } of layers) {
+    for (const node of [...layers.map(layer => layer.node), ...rows]) {
       node.removeAttribute("style");
       node.inert = false;
     }
