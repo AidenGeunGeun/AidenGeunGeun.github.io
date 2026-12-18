@@ -86,7 +86,7 @@ export function mountStory(root) {
   function reveal(selector, enter, exit) {
     root.querySelectorAll(selector).forEach((node, i) => {
       const delay = .025 * i;
-      layers.push({ node, enter: enter + delay, exit: exit + delay, label: art.contains(node) });
+      layers.push({ node, enter: enter + delay, exit: exit + delay, label: node.closest(".art, .searches") });
     });
   }
   reveal(".intro", -1, .015);

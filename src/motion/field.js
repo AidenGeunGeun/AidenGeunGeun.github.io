@@ -23,22 +23,21 @@ export function ease(start, end, value) {
 
 const mix = (a, b, t) => a + (b - a) * t;
 const wave = u => -.05 * sin(2 * PI * u + .5);
+const arch = t => 16 * t * t * (1 - t) ** 2;
 
-// A strand and its traveling glyph use the same curve. Control points
-// sit below the two ends in landscape and beside them in portrait.
+// Bend below the two ends in landscape and beside them in portrait.
 function filament(grain, source, tx, ty, bend, skew, head, tail, depth) {
   const steps = Math.ceil((head - tail) * (abs(tx - source.x) + abs(ty - source.y) + abs(bend) * 2 + abs(skew)) / 2);
   const light = min(1, (head - tail) * 5) * (.05 + .42 * depth ** 4);
   for (let j = 0; j < steps; j++) {
     const t = tail + (head - tail) * j / steps;
-    const arch = 4 * t * (1 - t);
-    const s = t * t * (3 - 2 * t);
-    const x = mix(source.x, tx, s) + arch * skew;
-    const y = mix(source.y, ty, bend ? s : t) + arch * bend;
+    const s = ease(0, 1, t);
+    const x = mix(source.x, tx, s) + arch(t) * skew;
+    const y = mix(source.y, ty, s) + arch(t) * bend;
     const along = 3 * t * (1 - t);
-    const across = 2 - 4 * t;
+    const across = 16 * t * (1 - t) * (1 - 2 * t);
     const dx = (along * (tx - source.x) + across * skew) * (head - tail) / steps;
-    const dy = ((bend ? along : .5) * (ty - source.y) + across * bend) * (head - tail) / steps;
+    const dy = (along * (ty - source.y) + across * bend) * (head - tail) / steps;
     grain(x, y, dx, dy, light * (.35 + .65 * t + .94 * (j / steps) ** 12));
   }
 }
@@ -82,7 +81,7 @@ export function field(name, width, height, art, awards, copy) {
     return {
       x: width / 2 + unit * (x - (portrait ? second ? 105 : 36 : 64)),
       y: height * center + unit * (y - 9.5 + (portrait ? second ? 13 : -13 : 0)),
-      release: .64 * ease(19, 6, y),
+      release: .64 * ease(19, 10, y),
       front: portrait ? (x + .38 * (y - 9.5)) / 131 : .5 + unit * ((x - 64) / width + .18 * (y - 9.5) / height),
       coverage,
     };
@@ -133,7 +132,8 @@ export function field(name, width, height, art, awards, copy) {
     const yaw = 1.12 * orbit;
     const flatten = ease(cue.split - .05, cue.split + .31, p);
     const index = ease(cue.index, cue.find + .14, p);
-    const work = ease(0, .44, sweep(p, .5, .5));
+    const arrive = (u, v) => ease(0, .44, sweep(p, u, v));
+    const work = arrive(.5, .5);
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
     const bow = ease(0, .43, arc);
     const lines = index * (1 - bow);
@@ -155,8 +155,9 @@ export function field(name, width, height, art, awards, copy) {
     const part = work * (1 - bow);
     const crest = time * 1.14 - .54;
     const fold = bow * (1 - settle);
-    const exchange = water({ time, crest, channels, machines, records, part, bow, wake,
-      fold, scan, receipt, transit, passage: sin(PI * bow), sweep: (u, y) => sweep(p, u, y) }, plate.grain);
+    const clearing = ease(.17, .37, p - cue.current) * (1 - ease(.41, .59, p - cue.current));
+    const exchange = water({ time, crest, channels, machines, records, part, bow, wake, fold,
+      scan, receipt, transit, passage: clearing + sin(PI * bow), sweep: arrive }, plate.grain);
     let x, y, angle, scale, light;
 
     function move(t, tx, ty, turn, radius, brightness) {
@@ -194,16 +195,17 @@ export function field(name, width, height, art, awards, copy) {
         const tx = left + w * cx;
         const ty = top + h * mix(.107 + .185 * v + wave(u), cy + .024 * raised * focus, extend);
         const start = letter.release + .035 * m.depth;
-        const pull = ease(start, .429 + .84 * start, thread);
+        const end = .429 + .84 * start;
+        const t = max(0, min(1, (thread - start) / (end - start)));
+        const pull = ease(0, 1, t);
         move(pull, tx, ty, -.38 * front,
           size * (1 + (.41 + .64 * raised) * focus + .32 * front), contrast + .44 * front + .18 * raised);
         if (thread > 0 && thread < 1) {
           const bend = portrait ? 0 : height * (.27 - .125 * v + .035 * m.depth - .051 * u);
           const skew = portrait ? width * (.062 - .12 * u + .011 * m.depth) : 0;
-          const tension = 4 * pull * (1 - pull);
-          const s = pull * pull * (3 - 2 * pull);
-          x = mix(letter.x, tx, s) + tension * skew;
-          y = mix(letter.y, ty, portrait ? pull : s) + tension * bend;
+          const tension = arch(t);
+          x += tension * skew;
+          y += tension * bend;
           scale *= 1 - .78 * tension;
           light *= 1 - .68 * tension;
           if (line % 5 === 3) {
@@ -246,19 +248,18 @@ export function field(name, width, height, art, awards, copy) {
         const hit = line === 11;
         const edge = page * .5 + (line < 11 ? 0 : .5) + .005 * (line % 12 - 5) - d * .016;
         const plane = .5 + d * (.96 + .13 * m.record) + .048 * m.record;
-        const dx = mix(plane, .5 + .96 * d, find);
+        const dx = mix(plane, .5 + (hit ? .55 : .96) * d, find);
         const dy = mix(.04 + .92 * v - d * (.14 - .27 * v), hit ? .25 + .5 * page : edge, find);
-        const ink = hit ? 1 - ease(.25, .63, find) : (m.ink ? .57 + .22 * m.record + .16 * raised : .04) * (1 - .85 * find);
+        const ink = hit ? 1.6 * (1 - ease(.62, .95, find)) : (m.ink ? .57 + .22 * m.record + .16 * raised : .04) * (1 - .85 * find);
         move(index, left + w * dx, top + h * dy, PI / 2 + (.14 - .27 * v) * (1 - find),
           w / 39 * (1 + (hit ? find : -.16 * find)), ink);
 
         if (p > cue.current) {
-          const run = sweep(p, u, v);
-          const arrive = ease(0, .44, run);
-          const trail = 4 * arrive * (1 - arrive);
+          const flow = arrive(u, v);
+          const trail = 4 * flow * (1 - flow);
           const land = awards.left + awards.width * u;
-          move(arrive, land, m.margin, PI / 2, awards.width / 46, m.rule ? .17 : 0);
-          light += trail * (m.rule ? .93 : .19 + .14 * m.record) * (hit ? 0 : 1);
+          move(flow, land, m.margin, PI / 2, awards.width / 46, m.rule ? .17 : 0);
+          if (!hit) light += trail * (m.rule ? 1.2 : .32 + .26 * m.record);
         }
       }
 
@@ -306,7 +307,7 @@ export function field(name, width, height, art, awards, copy) {
     }
     const cursor = { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
     if (thread > .48 && scan < .09) {
-      filament(plate.grain, marks[0].letter, left + w * cursor.x, top + h * cursor.y - 7,
+      filament(plate.grain, marks[portrait ? 0 : 15 * side].letter, left + w * cursor.x, top + h * cursor.y - 7,
         portrait ? 0 : height * .21, portrait ? width * .12 : 0, ease(.48, 1, thread), ease(.7, 1.06, thread), 1.4);
     }
     plate.paint();

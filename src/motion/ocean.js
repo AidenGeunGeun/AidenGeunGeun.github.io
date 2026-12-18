@@ -101,10 +101,11 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
         const lines = .5 + .39 * v + .16 * curl - .21 * (path - .5);
         const bankY = .5 + side * (.54 + .085 * v + .087 * curl + .057 * fall);
         const focus = portrait ? 1 : reach;
-        const arrive = smooth(sweep(x / width, .5 + .4 * v) / .44);
-        const clearing = (part + records) * arrive;
-        const artY = (1 - open - clearing) * top + h * ((channel * channels + wing * machines + lines * (part + records - clearing)) * focus
-          + bankY * (1 - focus) * (1 - open - clearing));
+        const clearing = (part + records) * sweep(x / width, .5 + .4 * v);
+        const search = part + records - clearing;
+        const bank = channels + machines + search;
+        const artY = bank * top + h * ((channel * channels + wing * machines + lines * search) * focus
+          + bankY * (1 - focus) * bank);
         const rim = side < 0 ? north : south;
         const awardY = rim + (side < 0 ? north - header : height - south) * (.72 * v + .65 * curl - side * .4 * fall);
         const y = waveY * open + artY + awardY * clearing;
