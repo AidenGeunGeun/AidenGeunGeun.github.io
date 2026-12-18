@@ -151,10 +151,13 @@ canvas, .art { display: none; }
   grid-template-rows: 1fr 1fr;
   place-items: center;
   text-align: center;
+  line-height: 1.15;
   font-size: clamp(12px, min(1.45vw, 2.35dvh), 26px);
 }
 .motion .searches p { font-size: 1.46em; line-height: 1.12; letter-spacing: -.035em; }
 .motion .searches small { font-size: max(11px, .77em); }
+.motion .searches div:first-child { margin-bottom: min(4dvh, 1.1em); }
+.motion .searches div:last-child { margin-top: min(4dvh, 1.1em); }
 .token { position: absolute; transform: translate(-50%, -100%); }
 .token::after {
   content: "";
@@ -267,7 +270,10 @@ canvas, .art { display: none; }
 }
 
 @media (max-height: 780px) and (orientation: portrait) {
-  .motion .art, .motion .searches { height: 34dvh; }
+  .motion .art { height: 34dvh; }
+  .motion .searches { height: 36dvh; top: 10dvh; }
+  .motion .searches div:first-child { margin-bottom: 0; }
+  .motion .searches div:last-child { margin-top: 0; }
   .motion .chapter { top: 46dvh; }
   .chapter .note { margin-top: .45em; font-size: 15px; }
   .chapter .links { margin-top: .15em; }

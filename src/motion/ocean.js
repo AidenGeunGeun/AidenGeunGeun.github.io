@@ -56,7 +56,7 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
         const px = abs((x - left) / w - .5);
         const labels = smooth((abs(outside - .49) * h - 13) / 37 + max(0, px - .35) * 6);
         const gap = smooth((outside - .123) * 18 + max(0, px - .45) * 5);
-        const examples = smooth((abs(outside - .25) - .115) * 14 + max(0, px - .47) * 6);
+        const examples = smooth((abs(outside - .25) - .16) * 13 + max(0, px - .47) * 6);
         room += labels * bank * (channels + machines * gap + records * examples);
       }
       return smooth((y - header + 13) / 47) * (room + .79 * passage * (1 - room));
@@ -101,7 +101,7 @@ export function ocean(width, height, art, portrait, copy, awards, unit, center) 
         const lines = .5 + .39 * v + .16 * curl - .21 * (path - .5);
         const bankY = .5 + side * (.54 + .085 * v + .087 * curl + .057 * fall);
         const focus = portrait ? 1 : reach;
-        const arrive = smooth(sweep(x / width, .5 + .4 * v) / .46);
+        const arrive = smooth(sweep(x / width, .5 + .4 * v) / .44);
         const clearing = (part + records) * arrive;
         const artY = (1 - open - clearing) * top + h * ((channel * channels + wing * machines + lines * (part + records - clearing)) * focus
           + bankY * (1 - focus) * (1 - open - clearing));

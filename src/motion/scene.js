@@ -102,12 +102,12 @@ export function mountStory(root) {
   reveal(".state", cue.collect - .14, cue.index - .16);
   reveal("#pathtent .heading", cue.index + .235, cue.current);
   reveal("#pathtent .answer > :not(.searches)", cue.index + .55, cue.current);
-  reveal(".searches div:first-child", cue.find + .16, cue.current);
-  reveal(".searches div:last-child", cue.find + .34, cue.current + .085);
+  reveal(".searches div:first-child", cue.find + .35, cue.current);
+  reveal(".searches div:last-child", cue.find + .51, cue.current + .085);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
-  let frame, draw, ratio, lastProgress, lastFrame, plate, margins;
+  let frame, draw, ratio, lastProgress, lastFrame, plate;
   let time = 0;
   let route, step, y, correction;
   let alignAt = Infinity;
@@ -203,7 +203,8 @@ export function mountStory(root) {
     state.style.top = `${50 + 10 * dock}%`;
     state.style.transform = `translateY(${-50 - 50 * dock}%)`;
     rows.forEach((node, i) => {
-      const opacity = ease(.42, .67, sweep(p, 0, margins[i])) - ease(cue.sweep - .095 + i * .025, cue.sweep + .065 + i * .025, p);
+      const current = sweep(p, 0, (i + .5) / rows.length);
+      const opacity = ease(.54, .69, current) - ease(cue.sweep - .095 + i * .025, cue.sweep + .065 + i * .025, p);
       node.style.opacity = opacity;
       node.inert = opacity < .5;
     });
@@ -240,9 +241,8 @@ export function mountStory(root) {
     const intro = range.getBoundingClientRect();
     const text = [...root.querySelectorAll(".chapter")];
     const contact = find(".contact .links");
-    margins = rows.map(node => node.getBoundingClientRect().bottom / height);
     draw = field(name, width, height, art.getBoundingClientRect(), awards.getBoundingClientRect(), {
-      margins,
+      margins: rows.map(node => node.getBoundingClientRect().bottom + 3),
       header: header.offsetHeight,
       introY: find(".intro").offsetTop + find(".intro p").offsetHeight / 2,
       introHeight: intro.height, introWidth: intro.width,

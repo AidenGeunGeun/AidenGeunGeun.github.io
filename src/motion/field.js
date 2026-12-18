@@ -12,8 +12,8 @@ export const cue = {
   sweep: 8.06, name: 9.15, end: 9.46,
 };
 
-export function sweep(p, u, y) {
-  return (p - cue.current) / (cue.awards - cue.current) - .32 * y - .14 * u;
+export function sweep(p, u, v) {
+  return (p - cue.current) / (cue.awards - cue.current) - .35 * v - .18 * u;
 }
 
 export function ease(start, end, value) {
@@ -23,6 +23,25 @@ export function ease(start, end, value) {
 
 const mix = (a, b, t) => a + (b - a) * t;
 const wave = u => -.05 * sin(2 * PI * u + .5);
+
+// A strand and its traveling glyph use the same curve. Control points
+// sit below the two ends in landscape and beside them in portrait.
+function filament(grain, source, tx, ty, bend, skew, head, tail, depth) {
+  const steps = Math.ceil((head - tail) * (abs(tx - source.x) + abs(ty - source.y) + abs(bend) * 2 + abs(skew)) / 2);
+  const light = min(1, (head - tail) * 5) * (.05 + .42 * depth ** 4);
+  for (let j = 0; j < steps; j++) {
+    const t = tail + (head - tail) * j / steps;
+    const arch = 4 * t * (1 - t);
+    const s = t * t * (3 - 2 * t);
+    const x = mix(source.x, tx, s) + arch * skew;
+    const y = mix(source.y, ty, bend ? s : t) + arch * bend;
+    const along = 3 * t * (1 - t);
+    const across = 2 - 4 * t;
+    const dx = (along * (tx - source.x) + across * skew) * (head - tail) / steps;
+    const dy = ((bend ? along : .5) * (ty - source.y) + across * bend) * (head - tail) / steps;
+    grain(x, y, dx, dy, light * (.35 + .65 * t + .94 * (j / steps) ** 12));
+  }
+}
 
 // Custom outlines on a 20-row type grid. Supersample the curves so the
 // strokes have soft edges without filling the spaces between marks.
@@ -63,7 +82,7 @@ export function field(name, width, height, art, awards, copy) {
     return {
       x: width / 2 + unit * (x - (portrait ? second ? 105 : 36 : 64)),
       y: height * center + unit * (y - 9.5 + (portrait ? second ? 13 : -13 : 0)),
-      release: .55 * (1 - y / 19) ** 1.5,
+      release: .64 * ease(19, 6, y),
       front: portrait ? (x + .38 * (y - 9.5)) / 131 : .5 + unit * ((x - 64) / width + .18 * (y - 9.5) / height),
       coverage,
     };
@@ -84,10 +103,12 @@ export function field(name, width, height, art, awards, copy) {
       const line = row % 24;
       const page = row < 24 ? 0 : 1;
       const phase = sin(col * 7 + row * 13);
-      const margin = copy.margins[Math.floor(v * (copy.margins.length - .001))];
+      const band = Math.floor(row * copy.margins.length / side);
       marks.push({
-        letter, u, v, line, page, phase, margin, selected: active.has(col),
-        depth: .5 + .5 * sin(41 * u + .72 * row),
+        letter, u, v, line, page, phase, selected: active.has(col),
+        depth: .5 + .5 * sin(23 * u + .72 * row),
+        margin: copy.margins[band],
+        rule: row === Math.round((band + .2) * side / copy.margins.length),
         record: sin(row * 7.1),
         ink: (col + 3 * line) % 11 !== 0 && cos(col * .59 + line * 3) > -.77,
         top: .26 + wave(u),
@@ -112,9 +133,10 @@ export function field(name, width, height, art, awards, copy) {
     const yaw = 1.12 * orbit;
     const flatten = ease(cue.split - .05, cue.split + .31, p);
     const index = ease(cue.index, cue.find + .14, p);
-    const work = ease(0, .46, sweep(p, .5, .5));
+    const work = ease(0, .44, sweep(p, .5, .5));
     const arc = (p - cue.sweep) / (cue.name - cue.sweep);
     const bow = ease(0, .43, arc);
+    const lines = index * (1 - bow);
     const join = ease(.41, .69, arc);
     const settle = ease(.51, .83, arc);
     const unroll = 1 - ease(.63, 1, arc);
@@ -122,7 +144,8 @@ export function field(name, width, height, art, awards, copy) {
     const fly = ease(cue.collect, cue.land, p);
     const write = ease(cue.collect - .15, cue.collect, p);
     const absorb = ease(cue.land + .07, cue.decode - .06, p);
-    const gather = ease(.29, 1, thread);
+    const gather = ease(.16, .97, thread);
+    const extend = portrait ? ease(.52, .98, thread) : 1;
     const wake = ease(cue.land, cue.decode, p);
     const receipt = sin(PI * wake);
     const transit = write * (1 - ease(cue.land, cue.land + .18, p));
@@ -162,41 +185,31 @@ export function field(name, width, height, art, awards, copy) {
       light = letterLight;
 
       if (bank < 1) {
-        const hit = ease(-.025, .04, scan - .96 * u);
+        const hit = ease(0, .04, scan - .96 * u);
         const focus = hit * (m.selected ? 1 : -.32) * (1 - flatten);
         const front = sin(PI * hit);
         const cx = .5 + d * .86;
         const cy = mix(m.top, .2, flatten) + .59 * v + focus * (.14 * v - .05) - .018 * front;
         const contrast = mix(.57 + .19 * shade + .09 * phase, m.selected ? .94 : .38 + .09 * shade, hit);
         const tx = left + w * cx;
-        const ty = top + h * (cy + .024 * raised * focus);
-        const start = letter.release + .045 * m.depth;
-        const pull = ease(start, start + .405 + .16 * (1 - start / .6), thread);
+        const ty = top + h * mix(.107 + .185 * v + wave(u), cy + .024 * raised * focus, extend);
+        const start = letter.release + .035 * m.depth;
+        const pull = ease(start, .429 + .84 * start, thread);
         move(pull, tx, ty, -.38 * front,
           size * (1 + (.41 + .64 * raised) * focus + .32 * front), contrast + .44 * front + .18 * raised);
-        if (pull > 0 && pull < 1) {
-          const bend = height * (portrait ? -.18 : .21) * (.64 + .54 * m.depth - .23 * u);
-          const slack = width * (portrait ? .14 : .04) * (.64 + .32 * m.depth);
+        if (thread > 0 && thread < 1) {
+          const bend = portrait ? 0 : height * (.27 - .125 * v + .035 * m.depth - .051 * u);
+          const skew = portrait ? width * (.062 - .12 * u + .011 * m.depth) : 0;
           const tension = 4 * pull * (1 - pull);
-          x = mix(letter.x, tx, pull * pull * (3 - 2 * pull)) + tension * slack;
-          y += tension * bend;
-          scale *= 1 - .68 * tension;
-          light *= 1 - .6 * tension;
-          angle = tension * (portrait ? .25 : -1.3);
-        }
-        if (thread > 0 && thread < 1 && line % 4 === 3) {
-          const head = ease(0, .57, thread - .1 * m.depth);
-          const tail = ease(.39, 1, thread + .05 * m.depth);
-          let px = letter.x, py = letter.y;
-          for (let j = 0; j <= 80; j++) {
-            const s = mix(tail, head, j / 80);
-            const arch = 4 * s * (1 - s);
-            const sx = mix(letter.x, tx, s * s * (3 - 2 * s)) + arch * width * (portrait ? .14 : .04) * (.64 + .32 * m.depth);
-            const sy = mix(letter.y, ty, s) + arch * height * (portrait ? -.18 : .21) * (.64 + .54 * m.depth - .23 * u);
-            const ink = min(1, (head - tail) * 4) * (.045 + .32 * m.depth ** 3) * (.7 + .3 * cos(s * 17 + u * 8));
-            if (j) plate.grain(px, py, (sx - px) * .5, (sy - py) * .5, ink);
-            px = sx;
-            py = sy;
+          const s = pull * pull * (3 - 2 * pull);
+          x = mix(letter.x, tx, s) + tension * skew;
+          y = mix(letter.y, ty, portrait ? pull : s) + tension * bend;
+          scale *= 1 - .78 * tension;
+          light *= 1 - .68 * tension;
+          if (line % 5 === 3) {
+            const head = ease(.19 * (1 - v), .51 + .095 * (1 - v), thread);
+            const tail = ease(.41 + .24 * (1 - v), .87 + .13 * (1 - v), thread);
+            filament(plate.grain, letter, tx, ty, bend, skew, head, tail, m.depth * (portrait ? .81 : .89));
           }
         }
       }
@@ -231,28 +244,21 @@ export function field(name, width, height, art, awards, copy) {
       if (index > 0) {
         const find = ease(cue.find, cue.find + .49, p - page * .16 - .06 * u);
         const hit = line === 11;
-        const inner = page ? line < 11 : line > 11;
-        const lane = page ? 1 - r : r;
-        const edge = inner ? .5 + sign * (.01 + .063 * (1 - lane)) : page + .025 - .137 * r;
-        const plane = .5 + d * (1.08 + .19 * m.record) + .076 * m.record;
-        const depth = hit ? find : -.12 * find;
-        const dx = mix(plane, .5 + .96 * d, depth);
+        const edge = page * .5 + (line < 11 ? 0 : .5) + .005 * (line % 12 - 5) - d * .016;
+        const plane = .5 + d * (.96 + .13 * m.record) + .048 * m.record;
+        const dx = mix(plane, .5 + .96 * d, find);
         const dy = mix(.04 + .92 * v - d * (.14 - .27 * v), hit ? .25 + .5 * page : edge, find);
-        const ink = hit ? .89 + .1 * raised : (m.ink ? .42 + .19 * m.record + .13 * raised : .04) * (1 - .49 * find);
+        const ink = hit ? 1 - ease(.25, .63, find) : (m.ink ? .57 + .22 * m.record + .16 * raised : .04) * (1 - .85 * find);
         move(index, left + w * dx, top + h * dy, PI / 2 + (.14 - .27 * v) * (1 - find),
-          w / 44 * (1 + depth), hit ? ink * (1 - ease(.38, .86, find)) : ink);
+          w / 39 * (1 + (hit ? find : -.16 * find)), ink);
 
         if (p > cue.current) {
-          const run = sweep(p, u, m.margin);
-          const arrive = ease(0, .46, run);
+          const run = sweep(p, u, v);
+          const arrive = ease(0, .44, run);
           const trail = 4 * arrive * (1 - arrive);
-          const level = height * m.margin;
-          const rule = line % 12 === 0;
-          move(arrive, awards.left + awards.width * u, level, PI / 2, awards.width / 75, rule ? .32 : 0);
-          y += trail * height * (.12 * (.5 - u) + .027 * m.record);
-          scale += trail * awards.width / 32;
-          angle -= trail * .18;
-          light += trail * (.26 + .12 * phase);
+          const land = awards.left + awards.width * u;
+          move(arrive, land, m.margin, PI / 2, awards.width / 46, m.rule ? .17 : 0);
+          light += trail * (m.rule ? .93 : .19 + .14 * m.record) * (hit ? 0 : 1);
         }
       }
 
@@ -282,6 +288,16 @@ export function field(name, width, height, art, awards, copy) {
       const start = col * side;
       for (let row = 0; row < side; row++) {
         const m = marks[start + row];
+        if (lines && col && m.light > .01) {
+          const prev = marks[start + row - side];
+          const dx = prev.x - m.x;
+          const dy = prev.y - m.y;
+          const n = Math.ceil((abs(dx) + abs(dy)) / 2);
+          const length = m.rule ? n : n * (.42 + .51 * m.depth);
+          for (let i = 0; i < length; i++) {
+            plate.grain(m.x + dx * i / n, m.y + dy * i / n, dx / (2 * n), dy / (2 * n), lines * m.light);
+          }
+        }
         const lip = start + m.page * (side - 1);
         const before = marks[col ? lip - side : lip];
         const after = marks[col === side - 1 ? lip : lip + side];
@@ -290,32 +306,27 @@ export function field(name, width, height, art, awards, copy) {
     }
     const cursor = { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
     if (thread > .48 && scan < .09) {
-      const a = marks[0].letter;
-      const head = ease(.48, 1, thread);
-      const tail = ease(.72, 1.07, thread);
-      for (let i = 0; i <= 180; i++) {
-        const t = mix(tail, head, i / 180);
-        const x = mix(a.x, left + w * cursor.x, t * t * (3 - 2 * t)) + 4 * t * (1 - t) * width * (portrait ? .16 : .035);
-        const y = mix(a.y, top + h * cursor.y - 7, t) + 4 * t * (1 - t) * height * (portrait ? -.11 : .29);
-        plate.grain(x, y, .7, .1, min(1, (head - tail) * 4) * (.15 + 1.3 * (i / 180) ** 6));
-      }
+      filament(plate.grain, marks[0].letter, left + w * cursor.x, top + h * cursor.y - 7,
+        portrait ? 0 : height * .21, portrait ? width * .12 : 0, ease(.48, 1, thread), ease(.7, 1.06, thread), 1.4);
     }
     plate.paint();
-    for (const m of marks) stamp(m.x, m.y, m.angle, m.scale, m.light, m.glyph);
+    if (lines < 1) {
+      for (const m of marks) stamp(m.x, m.y, m.angle, m.scale, m.light * (1 - lines), m.glyph);
+    }
 
     const zip = ease(cue.find, cue.current - .11, p);
     const slider = ease(cue.find, cue.find + .3, p) * (1 - ease(cue.current, cue.current + .23, p));
     if (slider > 0) {
       const at = .09 + .54 * zip;
-      const pitch = min(w / 49, h / 37);
+      const pitch = min(w / 49, h / 46);
       const cy = top + h * .5;
       for (const side of [-1, 1]) {
         for (let i = 0; i < 45; i++) {
           const u = .06 + .02 * i + .005 * side;
           const gap = max(0, u - at);
-          const tooth = pitch * (.28 + 3 * gap) + h * .44 * gap * gap;
+          const tooth = pitch * (.28 + 2 * gap) + h * .078 * (1 - 1 / (1 + 11 * gap * gap));
           const x = left + w * u;
-          const angle = side * gap * 1.6;
+          const angle = side * min(.3, gap * 1.1);
           stamp(x, cy + side * tooth, angle, pitch * 1.64, slider, 0);
           stamp(x, cy + side * (tooth + pitch * .83), angle + PI / 2, w / 34, slider * .82, 1);
         }
