@@ -153,14 +153,12 @@ export function field(name, width, height, art, awards, copy) {
       const path = mix(letter.front, u + .17 * (v - .5), roll * (1 - settle));
       const current = 5.15 * path + channels * (2.72 * v - 1.04) - crest;
       const raised = ease(.33, 1, cos(current));
-      const letterLight = m.alpha * (1.09 + .08 * shade + .39 * raised);
-      const letterY = letter.y - unit * (3.6 * raised - .74);
-      const letterAngle = .28 * sin(current);
-      const letterSize = unit * (portrait ? 1.19 + .17 * raised : 1.05 + .29 * raised);
+      const letterLight = m.alpha * 1.15;
+      const letterSize = unit * (portrait ? 1.24 : 1.12);
       const tilt = 2 * PI * letter.x / width + .8 * letter.y / height;
       x = letter.x + lift * min(width * .045, height * .08) * cos(tilt);
-      y = letterY + lift * height * .105 * sin(tilt);
-      angle = letterAngle + .55 * lift * cos(tilt);
+      y = letter.y + lift * height * .105 * sin(tilt);
+      angle = .55 * lift * cos(tilt);
       scale = letterSize;
       light = letterLight;
 
@@ -265,8 +263,8 @@ export function field(name, width, height, art, awards, copy) {
         move(join, width * .5 + span * .92 * d, height * (.48 + .39 * (v - .5) + .073 * sin(2 * PI * d)),
           .52 * cos(2 * PI * d), min(span / 72, height / 58), .35 + .14 * phase);
         const bend = (letter.x / width - .5) * PI;
-        move(settle, letter.x, letterY + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
-          letterAngle + unroll * .52 * cos(2 * bend), letterSize, letterLight);
+        move(settle, letter.x, letter.y + unroll * height * (.11 * sin(2 * bend) - .08 * bend),
+          unroll * .52 * cos(2 * bend), letterSize, letterLight);
       }
       m.x = x;
       m.y = y;

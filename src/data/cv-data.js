@@ -13,7 +13,6 @@ const publication = {
 
 const accuracy = "98.1%";
 const reads = "17.8%";
-const speed = "1.15–1.36×";
 
 export const story = {
   intro: "I like making the same model run faster on the same hardware.",
@@ -22,7 +21,7 @@ export const story = {
     title: "Activation sparsity",
     question: "Which channels does this token need?",
     results: [
-      { caption: "vs. optimized vLLM · Batch 1", rows: [["Whole-model decoding", speed]] },
+      { caption: "Peaks vs. optimized vLLM · Batches 8 & 16", rows: [["Whole-model decoding", "1.74–1.88×"]] },
       { caption: "vs. dense · 3 models × 3 benchmarks", rows: [["Accuracy retained", accuracy], ["Routed-expert bytes", reads]] },
     ],
     note: "We pick channels for each token without calibration data.",
@@ -52,7 +51,7 @@ export const interests = "I study activation sparsity and efficient inference at
 const award = "Hanwha Aerospace Special Award";
 const airbus = "Airbus Fly Your Ideas";
 export const selected = [
-  { id: "awards", title: award, detail: "2025 & 2026 · Including rotor-loss recovery" },
+  { id: "awards", title: award, detail: "2025 & 2026" },
   { id: "halo", title: "Halo", detail: "Offline GRPO for Mistral Small 4" },
   { id: "airbus", title: airbus, detail: "Mentored round 2" },
 ];
@@ -75,12 +74,14 @@ export const cv = {
           note: "We rank channels with a ternary sketch, compute the top k exactly and estimate the rest with a rank-32 map. No calibration data needed.",
         },
         {
-          caption: "Speed vs. optimized vLLM · Batch 1 · One RTX PRO 6000 Blackwell",
+          caption: "Whole-model decoding vs. optimized vLLM · One RTX PRO 6000 Blackwell",
+          columns: ["Model", "Peak batch", "Speedup"],
           rows: [
-            ["MoE blocks", "1.60–1.90×"],
-            ["Whole-model decoding", speed],
+            ["Qwen3-Thinking", "8", "1.75×"],
+            ["Gemma 4", "8", "1.74×"],
+            ["Qwen3.5", "16", "1.88×"],
           ],
-          note: "Whole-model timing excludes prefill and uses 128-token prompts (Table 22).",
+          note: "Best measured speedup per model with 128-token prompts, excluding prefill (Table 22). MoE blocks alone peaked at 2.69× on Qwen3.5 at batch 8.",
         },
       ],
       links: publication,
