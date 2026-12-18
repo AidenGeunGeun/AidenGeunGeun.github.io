@@ -243,7 +243,7 @@ export function field(name, width, height, art, awards, copy) {
         light += bank * weave * (.19 * raised + .7 * ripple - .12 * transit);
       }
 
-      if (index > 0) {
+      if (lines > 0) {
         const find = ease(cue.find, cue.find + .49, p - page * .16 - .06 * u);
         const hit = line === 11;
         const edge = page * .5 + (line < 11 ? 0 : .5) + .005 * (line % 12 - 5) - d * .016;
@@ -258,7 +258,7 @@ export function field(name, width, height, art, awards, copy) {
           const flow = arrive(u, v);
           const trail = 4 * flow * (1 - flow);
           const land = awards.left + awards.width * u;
-          move(flow, land, m.margin, PI / 2, awards.width / 46, m.rule ? .17 : 0);
+          move(flow, land, m.margin, PI / 2, awards.width / 112, m.rule ? .17 : 0);
           if (!hit) light += trail * (m.rule ? 1.2 : .32 + .26 * m.record);
         }
       }
@@ -289,7 +289,7 @@ export function field(name, width, height, art, awards, copy) {
       const start = col * side;
       for (let row = 0; row < side; row++) {
         const m = marks[start + row];
-        if (lines && col && m.light > .01) {
+        if (lines && col && m.light > .01 && (!bow || m.rule)) {
           const prev = marks[start + row - side];
           const dx = prev.x - m.x;
           const dy = prev.y - m.y;
@@ -307,7 +307,7 @@ export function field(name, width, height, art, awards, copy) {
     }
     const cursor = { x: .07 + .86 * min(1, scan / .96), y: .112 + .25 * wave(scan) };
     if (thread > .48 && scan < .09) {
-      filament(plate.grain, marks[portrait ? 0 : 15 * side].letter, left + w * cursor.x, top + h * cursor.y - 7,
+      filament(plate.grain, marks[portrait ? 0 : side * side / 2].letter, left + w * cursor.x, top + h * cursor.y - 7,
         portrait ? 0 : height * .21, portrait ? width * .12 : 0, ease(.48, 1, thread), ease(.7, 1.06, thread), 1.4);
     }
     plate.paint();
