@@ -257,7 +257,7 @@ export function field(name, width, height, art, awards, copy) {
         const plane = .5 + d * (.96 + .13 * m.record) + .048 * m.record;
         const dx = mix(plane, .5 + (hit ? .55 : .96) * d, find);
         const dy = mix(.04 + .92 * v - d * (.14 - .27 * v), hit ? .25 + .5 * page : edge, find);
-        const ink = hit ? 1.6 * (1 - ease(.62, .95, find)) : (m.ink ? .57 + .22 * m.record + .16 * raised : .04) * (1 - .85 * find);
+        const ink = hit ? 1.6 * (1 - ease(.48, .8, find)) : (m.ink ? .57 + .22 * m.record + .16 * raised : .04) * (1 - .85 * find);
         move(index, left + w * dx, top + h * dy, PI / 2 + (.14 - .27 * v) * (1 - find),
           w / 39 * (1 + (hit ? find : -.16 * find)), ink);
 

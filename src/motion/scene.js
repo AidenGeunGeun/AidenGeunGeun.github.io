@@ -102,8 +102,8 @@ export function mountStory(root) {
   reveal(".state", cue.collect - .14, cue.index - .16);
   reveal("#pathtent .heading", cue.index + .235, cue.current);
   reveal("#pathtent .answer > :not(.searches)", cue.index + .55, cue.current);
-  reveal(".searches div:first-child", cue.find + .35, cue.current);
-  reveal(".searches div:last-child", cue.find + .51, cue.current + .085);
+  reveal(".searches div:first-child", cue.find + .42, cue.current);
+  reveal(".searches div:last-child", cue.find + .58, cue.current + .085);
   reveal(".contact > *", cue.name - .1, cue.end + 1);
   const motion = matchMedia(`(prefers-reduced-motion: no-preference) and (min-width: 320px)
     and ((min-height: 520px) or ((min-height: 310px) and (min-width: 540px) and (orientation: landscape)))`);
